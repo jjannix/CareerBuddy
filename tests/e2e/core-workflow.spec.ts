@@ -15,15 +15,18 @@ test('empty app creates a career and persists a squad player', async ({
   await page.getByRole('button', { name: 'Create career' }).click();
 
   await expect(
-    page.getByRole('heading', { name: 'Playwright Athletic' }),
+    page.getByRole('heading', { name: 'The Desk', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('Playwright Athletic', { exact: true }).first(),
   ).toBeVisible();
 
-  await page.getByRole('link', { name: 'Squad' }).first().click();
+  await page.getByRole('link', { name: 'Squad Room' }).click();
   await page.getByRole('link', { name: 'Add player' }).click();
   await page.getByLabel('Player name').fill('Test Keeper');
   await page.getByLabel('Primary position').selectOption('GK');
   await page.getByLabel('OVR').fill('72');
-  await page.getByRole('button', { name: 'Add player' }).click();
+  await page.getByRole('button', { name: 'Add to squad' }).click();
 
   await expect(page.getByRole('link', { name: 'Test Keeper' })).toBeVisible();
   await page.reload();

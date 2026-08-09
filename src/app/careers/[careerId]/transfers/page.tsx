@@ -8,7 +8,6 @@ import type { Metadata } from 'next';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
-import { StatCard } from '@/components/ui/stat-card';
 import { TransferForm } from '@/features/transfers/transfer-form';
 import { formatDateOnly } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
@@ -41,41 +40,66 @@ export default async function TransfersPage({
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow={context.selectedSeason.label}
+        eyebrow={context.selectedSeason.label + ' · Deal room'}
         title="Transfers"
-        description="Fees, add-ons, and installments are tracked independently. Recording a transfer never silently changes the synchronized in-game budget."
+        description="Track movement, commitments and cash position without pretending the budget is a full ledger."
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Current budget"
-          value={formatMoney(
-            context.selectedSeason.currentTransferBudget,
-            currency,
-          )}
-          detail="Manually synchronized"
-          icon={CircleDollarSign}
-        />
-        <StatCard
-          label="Spending"
-          value={formatMoney(summary.spending, currency)}
-          detail={summary.incoming + ' incoming records'}
-          icon={ArrowDownLeft}
-          tone="warning"
-        />
-        <StatCard
-          label="Income"
-          value={formatMoney(summary.income, currency)}
-          detail={summary.outgoing + ' outgoing records'}
-          icon={ArrowUpRight}
-          tone="positive"
-        />
-        <StatCard
-          label="Outstanding"
-          value={formatMoney(summary.outstandingInstallments, currency)}
-          detail="Unpaid recorded installments"
-          icon={CircleDollarSign}
-        />
+      <section className="border-border bg-surface overflow-hidden rounded-lg border">
+        <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+          <div className="flex items-center gap-2">
+            <CircleDollarSign className="text-muted size-4" aria-hidden />
+            <h2 className="text-sm font-semibold">Window position</h2>
+          </div>
+          <Badge tone="neutral">Budget synced manually</Badge>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-5">
+          <div className="border-border col-span-2 border-b p-4 sm:col-span-1 sm:border-r sm:border-b-0">
+            <p className="operation-label">Current budget</p>
+            <p className="tabular mt-2 text-xl font-semibold">
+              {formatMoney(
+                context.selectedSeason.currentTransferBudget,
+                currency,
+              )}
+            </p>
+          </div>
+          <div className="border-border border-r border-b p-4 sm:border-b-0">
+            <p className="operation-label flex items-center gap-1.5">
+              <ArrowDownLeft className="text-warning size-3" aria-hidden />
+              Committed
+            </p>
+            <p className="tabular mt-2 text-base font-semibold">
+              {formatMoney(summary.spending, currency)}
+            </p>
+            <p className="text-subtle mt-1 text-[11px]">
+              {summary.incoming} incoming
+            </p>
+          </div>
+          <div className="border-border border-b p-4 sm:border-r sm:border-b-0">
+            <p className="operation-label flex items-center gap-1.5">
+              <ArrowUpRight className="text-positive size-3" aria-hidden />
+              Received
+            </p>
+            <p className="tabular mt-2 text-base font-semibold">
+              {formatMoney(summary.income, currency)}
+            </p>
+            <p className="text-subtle mt-1 text-[11px]">
+              {summary.outgoing} outgoing
+            </p>
+          </div>
+          <div className="border-border border-r p-4">
+            <p className="operation-label">Net spend</p>
+            <p className="tabular mt-2 text-base font-semibold">
+              {formatMoney(summary.netSpend, currency)}
+            </p>
+          </div>
+          <div className="p-4">
+            <p className="operation-label">Outstanding</p>
+            <p className="tabular mt-2 text-base font-semibold">
+              {formatMoney(summary.outstandingInstallments, currency)}
+            </p>
+          </div>
+        </div>
       </section>
 
       <details

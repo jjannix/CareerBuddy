@@ -39,28 +39,38 @@ export function ContextSwitchers({
   function changeCareer(nextCareerId: string) {
     const nextCareer = careers.find((career) => career.id === nextCareerId);
     if (!nextCareer) return;
-    const suffix = pathname.split(`/careers/${careerId}`)[1] || '/overview';
+    const suffix = pathname.split('/careers/' + careerId)[1] || '/overview';
     router.push(
-      `/careers/${nextCareer.id}${suffix}?season=${nextCareer.currentSeasonId}`,
+      '/careers/' +
+        nextCareer.id +
+        suffix +
+        '?season=' +
+        nextCareer.currentSeasonId,
     );
   }
 
   function changeSeason(nextSeasonId: string) {
     const params = new URLSearchParams(searchParams.toString());
     params.set('season', nextSeasonId);
-    router.push(`${pathname}?${params.toString()}`);
+    router.push(pathname + '?' + params.toString());
   }
 
   return (
-    <div className={compact ? 'grid gap-2' : 'grid gap-2'}>
-      <label className="space-y-1">
-        <span className="text-subtle text-[10px] font-semibold tracking-[0.12em] uppercase">
+    <div
+      className={
+        compact
+          ? 'grid min-w-0 grid-cols-[minmax(0,1fr)_112px] gap-2'
+          : 'grid grid-cols-[210px_120px] items-end gap-2'
+      }
+    >
+      <label className="min-w-0">
+        <span className={compact ? 'sr-only' : 'operation-label mb-1.5 block'}>
           Career
         </span>
         <Select
           value={careerId}
           onChange={(event) => changeCareer(event.target.value)}
-          className="h-9"
+          className="border-border bg-surface-soft h-8 min-w-0 pr-7 text-xs"
           aria-label="Select career"
         >
           {careers.map((career) => (
@@ -70,14 +80,14 @@ export function ContextSwitchers({
           ))}
         </Select>
       </label>
-      <label className="space-y-1">
-        <span className="text-subtle text-[10px] font-semibold tracking-[0.12em] uppercase">
+      <label className="min-w-0">
+        <span className={compact ? 'sr-only' : 'operation-label mb-1.5 block'}>
           Season
         </span>
         <Select
           value={activeSeasonId}
           onChange={(event) => changeSeason(event.target.value)}
-          className="h-9"
+          className="border-border bg-surface-soft h-8 min-w-0 pr-7 text-xs"
           aria-label="Select season"
         >
           {seasons.map((season) => (

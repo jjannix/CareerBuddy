@@ -194,6 +194,7 @@ export async function getDashboardData(careerId: string, seasonId: string) {
 
   return {
     season: base.season,
+    latestMatch: base.matchRows[0] ?? null,
     record: calculateTeamRecord(base.recordedMatches),
     recentForm: calculateRecentForm(base.recordedMatches),
     venue: calculateVenuePerformance(base.recordedMatches),

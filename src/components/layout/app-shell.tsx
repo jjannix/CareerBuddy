@@ -17,6 +17,15 @@ interface SeasonOption {
   status: 'CURRENT' | 'COMPLETED';
 }
 
+function clubInitials(name: string) {
+  return name
+    .split(/s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase())
+    .join('');
+}
+
 export function AppShell({
   career,
   careers,
@@ -30,53 +39,94 @@ export function AppShell({
   selectedSeasonId: string;
   children: ReactNode;
 }) {
-  const seasonQuery = `?season=${selectedSeasonId}`;
+  const seasonQuery = '?season=' + selectedSeasonId;
+  const settingsHref =
+    '/careers/' + career.id + '/settings/seasons' + seasonQuery;
+
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[252px_minmax(0,1fr)]">
-      <aside className="border-border bg-surface-soft sticky top-0 hidden h-screen flex-col border-r p-4 md:flex">
-        <div className="px-2 py-2">
+    <div className="min-h-screen">
+      <header className="border-border bg-background/96 sticky top-0 z-40 hidden border-b backdrop-blur md:block">
+        <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center gap-5 px-6 lg:px-8">
           <Brand />
+          <span className="bg-border h-8 w-px" aria-hidden />
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="border-positive/35 bg-positive-soft text-positive grid size-9 shrink-0 place-items-center rounded-md border font-mono text-[11px] font-bold">
+              {clubInitials(career.managedClubName)}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold tracking-[-0.02em]">
+                {career.managedClubName}
+              </span>
+              <span className="text-subtle mt-0.5 block truncate font-mono text-[9px] tracking-[0.08em] uppercase">
+                {career.name}
+              </span>
+            </span>
+          </div>
+
+          <div className="ml-auto flex items-end gap-2">
+            <ContextSwitchers
+              careerId={career.id}
+              careers={careers}
+              seasonId={selectedSeasonId}
+              seasons={seasons}
+            />
+            <Link
+              href={settingsHref}
+              className="pressable border-border bg-surface-soft text-muted grid size-8 place-items-center rounded-md border"
+              aria-label="Career and season settings"
+              title="Career and season settings"
+            >
+              <Settings2 className="size-3.5" aria-hidden />
+            </Link>
+          </div>
         </div>
-        <div className="mt-5">
+        <div className="border-border bg-surface-soft border-t">
+          <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between px-6 lg:px-8">
+            <DesktopNav careerId={career.id} />
+            <p className="operation-label hidden shrink-0 pl-6 xl:block">
+              Local workspace · v0.1
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <header className="border-border bg-background/96 sticky top-0 z-40 border-b backdrop-blur md:hidden">
+        <div className="flex h-14 items-center gap-3 px-4">
+          <Brand compact />
+          <span className="bg-border h-7 w-px" aria-hidden />
+          <span className="border-positive/35 bg-positive-soft text-positive grid size-8 shrink-0 place-items-center rounded-md border font-mono text-[10px] font-bold">
+            {clubInitials(career.managedClubName)}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-xs font-semibold">
+              {career.managedClubName}
+            </span>
+            <span className="text-subtle mt-0.5 block truncate font-mono text-[9px] uppercase">
+              Operations desk
+            </span>
+          </span>
+          <Link
+            href={settingsHref}
+            className="pressable border-border text-muted ml-auto grid size-8 shrink-0 place-items-center rounded-md border"
+            aria-label="Career and season settings"
+          >
+            <Settings2 className="size-3.5" aria-hidden />
+          </Link>
+        </div>
+        <div className="border-border border-t px-4 py-2">
           <ContextSwitchers
             careerId={career.id}
             careers={careers}
             seasonId={selectedSeasonId}
             seasons={seasons}
+            compact
           />
         </div>
-        <div className="bg-border my-5 h-px" />
-        <DesktopNav careerId={career.id} />
-        <div className="border-border mt-auto border-t pt-4">
-          <Link
-            href={`/careers/${career.id}/settings/seasons${seasonQuery}`}
-            className="pressable text-muted flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium"
-          >
-            <Settings2 className="size-4" aria-hidden />
-            Career settings
-          </Link>
-          <p className="text-subtle mt-4 px-3 text-[10px] leading-4">
-            Local data · v0.1
-          </p>
-        </div>
-      </aside>
+      </header>
 
-      <div className="min-w-0">
-        <header className="border-border bg-background/95 sticky top-0 z-40 flex h-14 items-center justify-between border-b px-4 backdrop-blur md:hidden">
-          <Brand compact />
-          <div className="min-w-0 text-right">
-            <p className="truncate text-xs font-semibold">
-              {career.managedClubName}
-            </p>
-            <p className="text-subtle text-[10px]">
-              {seasons.find((season) => season.id === selectedSeasonId)?.label}
-            </p>
-          </div>
-        </header>
-        <main className="mx-auto w-full max-w-[1440px] px-4 py-6 pb-24 sm:px-6 md:px-8 md:py-8 md:pb-10">
-          {children}
-        </main>
-      </div>
+      <main className="mx-auto w-full max-w-[1600px] px-4 py-5 pb-24 sm:px-6 md:px-8 md:py-7 md:pb-10">
+        {children}
+      </main>
       <MobileBottomNav careerId={career.id} />
     </div>
   );

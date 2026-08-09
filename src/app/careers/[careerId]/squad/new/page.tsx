@@ -29,7 +29,7 @@ export default async function NewSquadPlayerPage({
         Squad
       </ButtonLink>
       <PageHeader
-        eyebrow={context.selectedSeason.label}
+        eyebrow={context.selectedSeason.label + ' · Squad room'}
         title="Add squad player"
         description="The minimum is name, primary position, OVR, squad role, and roster status. Optional sections can stay sparse."
       />

@@ -7,7 +7,7 @@ import { SquadList } from '@/features/squad/squad-list';
 import { resolveCareerPageContext } from '@/server/queries/page-context';
 import { listSquadPlayers } from '@/server/queries/squad-queries';
 
-export const metadata: Metadata = { title: 'Squad' };
+export const metadata: Metadata = { title: 'Squad Room' };
 
 export default async function SquadPage({
   params,
@@ -23,9 +23,9 @@ export default async function SquadPage({
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow={context.selectedSeason.label}
-        title="Squad"
-        description="The active managed-club inventory. OVR and value always come from each player’s latest observation."
+        eyebrow={context.selectedSeason.label + ' · Selection pool'}
+        title="Squad Room"
+        description="The playing group, organised by football unit and current availability."
         actions={
           <ButtonLink
             href={`/careers/${context.career.id}/squad/new${seasonQuery}`}

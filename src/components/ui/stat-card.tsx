@@ -15,9 +15,9 @@ export function StatCard({
   tone?: 'neutral' | 'positive' | 'warning';
 }) {
   return (
-    <Card className="min-h-32 p-4">
+    <Card className="min-h-28 p-4">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-muted text-xs font-medium">{label}</p>
+        <p className="operation-label">{label}</p>
         {Icon ? (
           <Icon
             className={
@@ -31,7 +31,7 @@ export function StatCard({
           />
         ) : null}
       </div>
-      <p className="tabular mt-5 text-2xl font-semibold tracking-[-0.04em]">
+      <p className="tabular mt-4 text-2xl font-semibold tracking-[-0.04em]">
         {value}
       </p>
       {detail ? <p className="text-subtle mt-1 text-xs">{detail}</p> : null}

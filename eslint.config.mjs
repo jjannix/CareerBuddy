@@ -8,6 +8,7 @@ export default defineConfig([
   ...nextTs,
   prettier,
   globalIgnores([
+    '.next-e2e/**',
     '.next/**',
     'coverage/**',
     'data/**',

@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
 import { Select } from '@/components/ui/select';
-import { StatCard } from '@/components/ui/stat-card';
 import { comparePlayers } from '@/domain/analytics';
 import {
   getAnalyticsData,
@@ -12,7 +11,7 @@ import {
 } from '@/server/queries/analytics-queries';
 import { getCareerContext } from '@/server/queries/career-queries';
 
-export const metadata: Metadata = { title: 'Analytics' };
+export const metadata: Metadata = { title: 'Analysis' };
 
 function metric(value: number | null, digits = 2) {
   return value === null ? '—' : value.toFixed(digits);
@@ -59,9 +58,9 @@ export default async function AnalyticsPage({
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow={context.selectedSeason.label}
-        title="Analytics"
-        description="Deterministic summaries of recorded data. Samples and missing values stay visible; no result is described as causal."
+        eyebrow={context.selectedSeason.label + ' · Recorded evidence'}
+        title="Analysis"
+        description="Descriptive football evidence with every sample size and missing value left visible."
       />
 
       <div className="border-cyan/25 bg-cyan/10 text-muted flex items-start gap-3 rounded-xl border p-4 text-sm leading-6">
@@ -71,39 +70,56 @@ export default async function AnalyticsPage({
         their own sample size.
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Home PPG"
-          value={metric(data.venue.home.ppg)}
-          detail={data.venue.home.games + ' recorded matches'}
-        />
-        <StatCard
-          label="Away PPG"
-          value={metric(data.venue.away.ppg)}
-          detail={data.venue.away.games + ' recorded matches'}
-        />
-        <StatCard
-          label="Recorded possession"
-          value={
-            data.recordedAverages.possession.value === null
-              ? '—'
-              : data.recordedAverages.possession.value.toFixed(1) + '%'
-          }
-          detail={
-            'Sample: ' +
-            data.recordedAverages.possession.sampleSize +
-            ' matches'
-          }
-        />
-        <StatCard
-          label="Recorded xG"
-          value={metric(data.recordedAverages.expectedGoals.value)}
-          detail={
-            'Sample: ' +
-            data.recordedAverages.expectedGoals.sampleSize +
-            ' matches'
-          }
-        />
+      <section className="border-border bg-surface overflow-hidden rounded-lg border">
+        <div className="border-border border-b px-4 py-3">
+          <h2 className="text-sm font-semibold">Season evidence</h2>
+          <p className="text-subtle mt-1 text-xs">
+            A compact read of the recorded sample, not a performance score.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              label: 'Home PPG',
+              value: metric(data.venue.home.ppg),
+              sample: data.venue.home.games + ' matches',
+            },
+            {
+              label: 'Away PPG',
+              value: metric(data.venue.away.ppg),
+              sample: data.venue.away.games + ' matches',
+            },
+            {
+              label: 'Possession',
+              value:
+                data.recordedAverages.possession.value === null
+                  ? '—'
+                  : data.recordedAverages.possession.value.toFixed(1) + '%',
+              sample: data.recordedAverages.possession.sampleSize + ' matches',
+            },
+            {
+              label: 'xG',
+              value: metric(data.recordedAverages.expectedGoals.value),
+              sample:
+                data.recordedAverages.expectedGoals.sampleSize + ' matches',
+            },
+          ].map((item, index) => (
+            <div
+              key={item.label}
+              className={`border-border p-4 ${
+                index % 2 === 0 ? 'border-r' : ''
+              } ${index < 2 ? 'border-b lg:border-b-0' : ''} ${
+                index === 1 ? 'lg:border-r' : ''
+              }`}
+            >
+              <p className="operation-label">{item.label}</p>
+              <p className="tabular mt-2 text-xl font-semibold">{item.value}</p>
+              <p className="text-subtle mt-1 text-[11px]">
+                Sample · {item.sample}
+              </p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <Card className="overflow-hidden">

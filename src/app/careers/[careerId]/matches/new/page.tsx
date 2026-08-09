@@ -11,7 +11,7 @@ import {
 import { resolveCareerPageContext } from '@/server/queries/page-context';
 import { listLineupOptions } from '@/server/queries/squad-queries';
 
-export const metadata: Metadata = { title: 'Record match' };
+export const metadata: Metadata = { title: 'Record Result' };
 
 export default async function NewMatchPage({
   params,
@@ -40,9 +40,9 @@ export default async function NewMatchPage({
         Matches
       </ButtonLink>
       <PageHeader
-        eyebrow={context.selectedSeason.label}
-        title="Record match"
-        description="Quick entry stays compact; expand detailed entry for team metrics, minutes, ratings, cards, and injuries."
+        eyebrow={context.selectedSeason.label + ' · Match centre'}
+        title="Record Result"
+        description="Capture the result and XI first. Contributors and detailed evidence stay optional."
       />
 
       {players.length < 11 ? (

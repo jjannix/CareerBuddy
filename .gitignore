@@ -4,6 +4,7 @@
 # next.js
 /.next/
 /out/
+/.next-e2e/
 
 # local databases and backups
 /data/*.db

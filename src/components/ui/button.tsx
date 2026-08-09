@@ -19,12 +19,12 @@ export function buttonClasses({
   className?: string;
 } = {}) {
   return cn(
-    'pressable inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-semibold outline-none disabled:pointer-events-none disabled:opacity-45',
+    'pressable inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-semibold outline-none disabled:pointer-events-none disabled:opacity-45',
     'focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     variant === 'primary' &&
-      'border border-positive/50 bg-positive text-[#07130d]',
+      'border border-positive/60 bg-positive text-[#0a1208]',
     variant === 'secondary' &&
-      'border border-border-strong bg-surface-raised text-foreground',
+      'border border-border-strong bg-surface-soft text-foreground',
     variant === 'ghost' &&
       'border border-transparent bg-transparent text-muted',
     variant === 'danger' &&

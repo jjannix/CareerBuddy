@@ -1,6 +1,6 @@
 'use client';
 
-import { Search } from 'lucide-react';
+import { Search, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -39,12 +39,40 @@ const statusLabels: Record<RosterStatus, string> = {
   RELEASED: 'Released',
 };
 
+const units = [
+  { id: 'goalkeepers', label: 'Goalkeepers', codes: ['GK'] },
+  {
+    id: 'defence',
+    label: 'Defensive unit',
+    codes: ['RB', 'RWB', 'CB', 'LB', 'LWB'],
+  },
+  {
+    id: 'midfield',
+    label: 'Midfield unit',
+    codes: ['CDM', 'CM', 'CAM', 'RM', 'LM'],
+  },
+  {
+    id: 'attack',
+    label: 'Attacking unit',
+    codes: ['RW', 'LW', 'CF', 'ST'],
+  },
+] as const;
+
 function roleLabel(role: SquadRow['tenure']['squadRole']) {
   return role === 'FIRST_TEAM'
     ? 'First team'
     : role === 'ROTATION'
       ? 'Rotation'
       : 'Prospect';
+}
+
+function rowUnit(row: SquadRow) {
+  const primary = row.positions[0]?.positionCode;
+  return (
+    units.find((unit) =>
+      (unit.codes as readonly string[]).includes(primary ?? ''),
+    )?.id ?? 'unassigned'
+  );
 }
 
 export function SquadList({
@@ -75,17 +103,66 @@ export function SquadList({
     );
   }, [position, rows, search, status]);
 
+  const groupedRows = [
+    ...units.map((unit) => ({
+      id: unit.id,
+      label: unit.label,
+      rows: filtered.filter((row) => rowUnit(row) === unit.id),
+    })),
+    {
+      id: 'unassigned',
+      label: 'Unassigned',
+      rows: filtered.filter((row) => rowUnit(row) === 'unassigned'),
+    },
+  ].filter((group) => group.rows.length > 0);
+
+  const summary = [
+    { label: 'Registered', value: rows.length },
+    {
+      label: 'First team',
+      value: rows.filter((row) => row.tenure.squadRole === 'FIRST_TEAM').length,
+    },
+    {
+      label: 'Rotation',
+      value: rows.filter((row) => row.tenure.squadRole === 'ROTATION').length,
+    },
+    {
+      label: 'Prospects',
+      value: rows.filter((row) => row.tenure.squadRole === 'PROSPECT').length,
+    },
+    {
+      label: 'Needs attention',
+      value: rows.filter((row) => row.tenure.rosterStatus !== 'ACTIVE').length,
+    },
+  ];
+
   return (
     <div className="space-y-4">
-      <Card className="grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_180px_180px]">
-        <label className="relative">
+      <Card className="grid grid-cols-2 overflow-hidden sm:grid-cols-5">
+        {summary.map((item) => (
+          <div
+            key={item.label}
+            className="border-border border-r border-b px-4 py-3 last:border-r-0 sm:border-b-0"
+          >
+            <p className="operation-label">{item.label}</p>
+            <p className="tabular mt-2 text-xl font-semibold">{item.value}</p>
+          </div>
+        ))}
+      </Card>
+
+      <div className="border-border bg-surface-soft flex flex-col gap-3 rounded-lg border p-3 lg:flex-row lg:items-center">
+        <div className="flex items-center gap-2 lg:pr-2">
+          <SlidersHorizontal className="text-subtle size-4" aria-hidden />
+          <span className="operation-label">Squad view</span>
+        </div>
+        <label className="relative min-w-0 flex-1">
           <span className="sr-only">Search squad</span>
           <Search className="text-subtle pointer-events-none absolute top-3 left-3 size-4" />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search player or nationality"
-            className="pl-9"
+            className="bg-background pl-9"
           />
         </label>
         <Select
@@ -94,6 +171,7 @@ export function SquadList({
             setPosition(event.target.value as PositionCode | 'ALL')
           }
           aria-label="Filter by position"
+          className="lg:w-40"
         >
           <option value="ALL">All positions</option>
           {POSITION_CODES.map((code) => (
@@ -108,8 +186,9 @@ export function SquadList({
             setStatus(event.target.value as RosterStatus | 'ALL')
           }
           aria-label="Filter by roster status"
+          className="lg:w-44"
         >
-          <option value="ALL">All statuses</option>
+          <option value="ALL">All availability</option>
           {(
             ['ACTIVE', 'LOANED_OUT', 'TRANSFER_LISTED', 'LEAVING'] as const
           ).map((value) => (
@@ -118,110 +197,105 @@ export function SquadList({
             </option>
           ))}
         </Select>
-      </Card>
-
-      <p className="text-subtle text-xs">
-        {filtered.length} of {rows.length} active squad records
-      </p>
-
-      <Card className="hidden overflow-hidden md:block">
-        <div className="overflow-x-auto">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Player</th>
-                <th>Pos</th>
-                <th>OVR</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Value</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((row) => (
-                <tr key={row.player.id} className="hover-row">
-                  <td>
-                    <Link
-                      href={`/careers/${careerId}/squad/${row.player.id}?season=${seasonId}`}
-                      className="focus-visible:text-cyan font-semibold"
-                    >
-                      {row.player.name}
-                    </Link>
-                    <p className="text-subtle mt-0.5 text-xs">
-                      {row.player.nationality ?? 'Nationality unknown'}
-                    </p>
-                  </td>
-                  <td className="text-muted font-mono text-xs">
-                    {row.positions.map((item) => item.positionCode).join(' · ')}
-                  </td>
-                  <td className="tabular text-lg font-semibold">
-                    {row.latestSnapshot?.overall ?? '—'}
-                  </td>
-                  <td className="text-muted text-sm">
-                    {roleLabel(row.tenure.squadRole)}
-                  </td>
-                  <td>
-                    <Badge
-                      tone={
-                        row.tenure.rosterStatus === 'ACTIVE'
-                          ? 'positive'
-                          : row.tenure.rosterStatus === 'TRANSFER_LISTED'
-                            ? 'warning'
-                            : 'neutral'
-                      }
-                    >
-                      {statusLabels[row.tenure.rosterStatus]}
-                    </Badge>
-                  </td>
-                  <td className="tabular text-muted text-sm">
-                    {formatMoney(row.latestSnapshot?.marketValue, currencyCode)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-
-      <div className="grid gap-3 md:hidden">
-        {filtered.map((row) => (
-          <Link
-            key={row.player.id}
-            href={`/careers/${careerId}/squad/${row.player.id}?season=${seasonId}`}
-            className="pressable border-border bg-surface rounded-xl border p-4"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-semibold">{row.player.name}</p>
-                <p className="text-muted mt-1 font-mono text-xs">
-                  {row.positions.map((item) => item.positionCode).join(' · ')}
-                </p>
-              </div>
-              <span className="tabular border-positive/25 bg-positive-soft text-positive grid size-11 place-items-center rounded-lg border text-lg font-semibold">
-                {row.latestSnapshot?.overall ?? '—'}
-              </span>
-            </div>
-            <div className="mt-4 flex items-center justify-between">
-              <Badge
-                tone={
-                  row.tenure.rosterStatus === 'ACTIVE' ? 'positive' : 'neutral'
-                }
-              >
-                {statusLabels[row.tenure.rosterStatus]}
-              </Badge>
-              <span className="tabular text-muted text-xs">
-                {formatMoney(row.latestSnapshot?.marketValue, currencyCode)}
-              </span>
-            </div>
-          </Link>
-        ))}
       </div>
 
-      {filtered.length === 0 ? (
-        <p className="border-border text-muted rounded-xl border border-dashed p-8 text-center text-sm">
-          No squad players match these filters.
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-muted text-xs">
+          Showing {filtered.length} of {rows.length} players
         </p>
-      ) : null}
+        <p className="operation-label hidden sm:block">
+          Grouped by primary position
+        </p>
+      </div>
+
+      {groupedRows.length > 0 ? (
+        <div className="space-y-3">
+          {groupedRows.map((group) => (
+            <section
+              key={group.id}
+              aria-labelledby={'unit-' + group.id}
+              className="border-border bg-surface overflow-hidden rounded-lg border"
+            >
+              <div className="border-border bg-surface-soft flex items-center justify-between border-b px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <span className="bg-positive h-4 w-0.5" aria-hidden />
+                  <h2 id={'unit-' + group.id} className="text-sm font-semibold">
+                    {group.label}
+                  </h2>
+                </div>
+                <Badge tone="neutral">{group.rows.length} players</Badge>
+              </div>
+              <div className="bg-border grid gap-px sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                {group.rows.map((row) => {
+                  const primary = row.positions[0]?.positionCode ?? '—';
+                  const secondary = row.positions
+                    .slice(1)
+                    .map((item) => item.positionCode)
+                    .join(' · ');
+                  return (
+                    <Link
+                      key={row.player.id}
+                      href={
+                        '/careers/' +
+                        careerId +
+                        '/squad/' +
+                        row.player.id +
+                        '?season=' +
+                        seasonId
+                      }
+                      className="pressable hover-row bg-surface flex min-w-0 items-center gap-3 p-4"
+                    >
+                      <span className="border-border bg-background text-muted grid size-10 shrink-0 place-items-center rounded-md border font-mono text-[11px] font-bold">
+                        {primary}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="truncate text-sm font-semibold">
+                            {row.player.name}
+                          </span>
+                          {row.tenure.rosterStatus !== 'ACTIVE' ? (
+                            <span
+                              className={
+                                row.tenure.rosterStatus === 'TRANSFER_LISTED'
+                                  ? 'bg-warning size-1.5 shrink-0 rounded-full'
+                                  : 'bg-cyan size-1.5 shrink-0 rounded-full'
+                              }
+                              title={statusLabels[row.tenure.rosterStatus]}
+                            />
+                          ) : null}
+                        </span>
+                        <span className="text-subtle mt-1 block truncate text-[11px]">
+                          {roleLabel(row.tenure.squadRole)}
+                          {' · '}
+                          {secondary ||
+                            row.player.nationality ||
+                            'No secondary position'}
+                        </span>
+                        <span className="text-muted mt-2 block font-mono text-[10px]">
+                          {formatMoney(
+                            row.latestSnapshot?.marketValue,
+                            currencyCode,
+                          )}
+                        </span>
+                      </span>
+                      <span className="text-right">
+                        <span className="operation-label block">OVR</span>
+                        <span className="tabular mt-1 block text-2xl font-semibold tracking-[-0.06em]">
+                          {row.latestSnapshot?.overall ?? '—'}
+                        </span>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <p className="border-border text-muted rounded-lg border border-dashed p-10 text-center text-sm">
+          No squad players match this view.
+        </p>
+      )}
     </div>
   );
 }

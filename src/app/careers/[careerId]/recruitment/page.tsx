@@ -15,7 +15,7 @@ import { getCareerContext } from '@/server/queries/career-queries';
 import { listAllCareerPlayers } from '@/server/queries/squad-queries';
 import { listRecruitmentTargets } from '@/server/queries/transfer-queries';
 
-export const metadata: Metadata = { title: 'Recruitment' };
+export const metadata: Metadata = { title: 'Scouting' };
 
 export default async function RecruitmentPage({
   params,
@@ -59,9 +59,9 @@ export default async function RecruitmentPage({
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow={context.selectedSeason.label}
-        title="Recruitment"
-        description="Targets are persistent player identities. Snapshots recorded here remain attached when the target is signed."
+        eyebrow={context.selectedSeason.label + ' · Recruitment board'}
+        title="Scouting"
+        description="Build the shortlist, preserve observations, and carry the same player record through a signing."
       />
 
       <details
