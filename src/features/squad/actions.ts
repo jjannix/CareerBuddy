@@ -1,0 +1,68 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import type {
+  AddPlayerSnapshotInput,
+  ArchivePlayerInput,
+  CorrectPlayerSnapshotInput,
+  CreateSquadPlayerInput,
+  UpdatePlayerIdentityInput,
+  UpdatePlayerTenureInput,
+} from '@/lib/validation';
+import { db } from '@/server/db/client';
+import {
+  addPlayerSnapshot,
+  archivePlayer,
+  createSquadPlayer,
+  updatePlayerIdentity,
+  updatePlayerSnapshot,
+  updatePlayerTenure,
+} from '@/server/services/player-service';
+import { toActionResult } from '@/server/services/result';
+
+export async function createSquadPlayerAction(input: CreateSquadPlayerInput) {
+  const result = await toActionResult(() => createSquadPlayer(db, input));
+  if (result.ok) revalidatePath(`/careers/${input.careerId}/squad`);
+  return result;
+}
+
+export async function updatePlayerIdentityAction(
+  input: UpdatePlayerIdentityInput,
+) {
+  const result = await toActionResult(() => updatePlayerIdentity(db, input));
+  if (result.ok) revalidatePath(`/careers/${input.careerId}/squad`);
+  return result;
+}
+
+export async function updatePlayerTenureAction(input: UpdatePlayerTenureInput) {
+  const result = await toActionResult(() => updatePlayerTenure(db, input));
+  if (result.ok) revalidatePath(`/careers/${input.careerId}/squad`);
+  return result;
+}
+
+export async function archivePlayerAction(input: ArchivePlayerInput) {
+  const result = await toActionResult(() => archivePlayer(db, input));
+  if (result.ok) revalidatePath(`/careers/${input.careerId}/squad`);
+  return result;
+}
+
+export async function addPlayerSnapshotAction(input: AddPlayerSnapshotInput) {
+  const result = await toActionResult(() => addPlayerSnapshot(db, input));
+  if (result.ok) {
+    revalidatePath(`/careers/${input.careerId}/development`);
+    revalidatePath(`/careers/${input.careerId}/squad/${input.playerId}`);
+    revalidatePath(`/careers/${input.careerId}/overview`);
+  }
+  return result;
+}
+
+export async function updatePlayerSnapshotAction(
+  input: CorrectPlayerSnapshotInput,
+) {
+  const result = await toActionResult(() => updatePlayerSnapshot(db, input));
+  if (result.ok) {
+    revalidatePath(`/careers/${input.careerId}/development`);
+    revalidatePath(`/careers/${input.careerId}/squad/${input.playerId}`);
+  }
+  return result;
+}

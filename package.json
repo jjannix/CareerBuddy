@@ -1,0 +1,71 @@
+{
+  "name": "careerbuddy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first football career tracking and analytics.",
+  "engines": {
+    "node": ">=20.18 <21"
+  },
+  "scripts": {
+    "dev": "next dev --hostname localhost",
+    "build": "next build",
+    "start": "next start --hostname localhost",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/database-migrate.ts",
+    "db:check": "tsx scripts/database-check.ts",
+    "db:backup": "tsx scripts/database-backup.ts",
+    "db:studio": "drizzle-kit studio",
+    "db:seed": "tsx scripts/seed-development.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "e2e:prepare": "tsx scripts/e2e-prepare.ts",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.7.0",
+    "@hookform/resolvers": "5.7.1",
+    "better-sqlite3": "11.10.0",
+    "clsx": "2.1.1",
+    "dotenv": "17.4.2",
+    "drizzle-orm": "0.45.2",
+    "geist": "1.7.2",
+    "lucide-react": "1.31.0",
+    "next": "16.3.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-hook-form": "7.85.0",
+    "recharts": "3.10.1",
+    "server-only": "0.0.1",
+    "tailwind-merge": "3.6.0",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1",
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "20.19.43",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "@vitest/coverage-v8": "4.1.10",
+    "drizzle-kit": "0.31.10",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.3.0",
+    "eslint-config-prettier": "10.1.8",
+    "prettier": "3.9.6",
+    "prettier-plugin-tailwindcss": "0.6.14",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.11",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.46.0",
+    "vitest": "4.1.10"
+  },
+  "overrides": {
+    "esbuild": "0.25.12",
+    "typescript-eslint": "8.46.0"
+  }
+}

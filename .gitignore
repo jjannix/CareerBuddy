@@ -1,0 +1,30 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+
+# local databases and backups
+/data/*.db
+/data/*.db-*
+/data/*.sqlite
+/data/*.sqlite-*
+/data/backups/
+
+# testing
+/coverage/
+/playwright-report/
+/test-results/
+
+# local environment
+.env
+.env.local
+.env.*.local
+
+# tooling
+*.tsbuildinfo
+.eslintcache
+.DS_Store
+Thumbs.db
+npm-debug.log*

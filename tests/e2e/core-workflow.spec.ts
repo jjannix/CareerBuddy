@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+
+test('empty app creates a career and persists a squad player', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop');
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: 'Start your first career' }),
+  ).toBeVisible();
+
+  await page.getByRole('link', { name: 'Create a career' }).click();
+  await page.getByLabel('Club name').fill('Playwright Athletic');
+  await page.getByLabel('Career display name').fill('E2E Career');
+  await page.getByRole('button', { name: 'Create career' }).click();
+
+  await expect(
+    page.getByRole('heading', { name: 'Playwright Athletic' }),
+  ).toBeVisible();
+
+  await page.getByRole('link', { name: 'Squad' }).first().click();
+  await page.getByRole('link', { name: 'Add player' }).click();
+  await page.getByLabel('Player name').fill('Test Keeper');
+  await page.getByLabel('Primary position').selectOption('GK');
+  await page.getByLabel('OVR').fill('72');
+  await page.getByRole('button', { name: 'Add player' }).click();
+
+  await expect(page.getByRole('link', { name: 'Test Keeper' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Test Keeper' })).toBeVisible();
+});
+
+test('core page has no horizontal overflow at a phone viewport', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone');
+  await page.goto('/');
+  const dimensions = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
+});
