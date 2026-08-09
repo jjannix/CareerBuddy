@@ -9,6 +9,10 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import {
+  ATTRIBUTE_LABELS,
+  attributeKeysForPosition,
+} from '@/domain/model/attributes';
 import { parseMoneyInput } from '@/lib/money';
 import { addPlayerSnapshotSchema } from '@/lib/validation';
 import { addPlayerSnapshotAction, updatePlayerSnapshotAction } from './actions';
@@ -26,6 +30,12 @@ interface SnapshotDefaults {
   dribbling: number | null;
   defending: number | null;
   physical: number | null;
+  goalkeeperDiving: number | null;
+  goalkeeperHandling: number | null;
+  goalkeeperKicking: number | null;
+  goalkeeperReflexes: number | null;
+  goalkeeperSpeed: number | null;
+  goalkeeperPositioning: number | null;
   recordedAge: number | null;
   marketValue: number | null;
 }
@@ -47,16 +57,19 @@ export function SnapshotForm({
   careerId,
   playerId,
   seasonId,
+  primaryPosition,
   defaults,
 }: {
   careerId: string;
   playerId: string;
   seasonId: string;
+  primaryPosition: string | null;
   defaults: SnapshotDefaults;
 }) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const editing = Boolean(defaults.id);
+  const snapshotAttributes = attributeKeysForPosition(primaryPosition);
   const form = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(addPlayerSnapshotSchema),
     defaultValues: {
@@ -71,6 +84,12 @@ export function SnapshotForm({
       dribbling: defaults.dribbling,
       defending: defaults.defending,
       physical: defaults.physical,
+      goalkeeperDiving: defaults.goalkeeperDiving,
+      goalkeeperHandling: defaults.goalkeeperHandling,
+      goalkeeperKicking: defaults.goalkeeperKicking,
+      goalkeeperReflexes: defaults.goalkeeperReflexes,
+      goalkeeperSpeed: defaults.goalkeeperSpeed,
+      goalkeeperPositioning: defaults.goalkeeperPositioning,
       recordedAge: defaults.recordedAge,
       marketValue: defaults.marketValue,
       entrySource: 'MANUAL',
@@ -99,8 +118,9 @@ export function SnapshotForm({
       <FormError message={serverError} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Field
-          label="Recorded on"
+          label="In-game date"
           htmlFor="snapshotDate"
+          hint="Date shown in your save"
           required
           error={form.formState.errors.recordedOn?.message}
         >
@@ -142,19 +162,10 @@ export function SnapshotForm({
             {...form.register('marketValue', { setValueAs: friendlyMoney })}
           />
         </Field>
-        {(
-          [
-            'pace',
-            'shooting',
-            'passing',
-            'dribbling',
-            'defending',
-            'physical',
-          ] as const
-        ).map((attribute) => (
+        {snapshotAttributes.map((attribute) => (
           <Field
             key={attribute}
-            label={attribute[0].toUpperCase() + attribute.slice(1)}
+            label={ATTRIBUTE_LABELS[attribute]}
             htmlFor={`snapshot-${attribute}`}
             hint="Optional"
           >

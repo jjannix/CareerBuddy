@@ -76,7 +76,12 @@ button,
 input,
 select,
 textarea {
-  font: inherit;
+  font-family: inherit;
+}
+
+select,
+option {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
 button,

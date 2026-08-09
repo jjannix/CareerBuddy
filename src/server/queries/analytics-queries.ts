@@ -18,6 +18,7 @@ import { db } from '@/server/db/client';
 import {
   formations,
   matchAppearances,
+  playerPositions,
   players,
   playerSnapshots,
   seasons,
@@ -123,8 +124,20 @@ async function loadTransferSummary(careerId: string, seasonId: string) {
 async function loadDevelopment(careerId: string, seasonId: string) {
   const [playerRows, snapshotRows] = await Promise.all([
     db
-      .select({ id: players.id, name: players.name })
+      .select({
+        id: players.id,
+        name: players.name,
+        primaryPosition: playerPositions.positionCode,
+      })
       .from(players)
+      .leftJoin(
+        playerPositions,
+        and(
+          eq(playerPositions.careerId, players.careerId),
+          eq(playerPositions.playerId, players.id),
+          eq(playerPositions.sortOrder, 0),
+        ),
+      )
       .where(eq(players.careerId, careerId))
       .orderBy(asc(players.name)),
     db
@@ -156,6 +169,12 @@ async function loadDevelopment(careerId: string, seasonId: string) {
     dribbling: snapshot.dribbling,
     defending: snapshot.defending,
     physical: snapshot.physical,
+    goalkeeperDiving: snapshot.goalkeeperDiving,
+    goalkeeperHandling: snapshot.goalkeeperHandling,
+    goalkeeperKicking: snapshot.goalkeeperKicking,
+    goalkeeperReflexes: snapshot.goalkeeperReflexes,
+    goalkeeperSpeed: snapshot.goalkeeperSpeed,
+    goalkeeperPositioning: snapshot.goalkeeperPositioning,
     marketValue: snapshot.marketValue,
   }));
 

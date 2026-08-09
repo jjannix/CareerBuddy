@@ -33,6 +33,45 @@ function playerId(number: number) {
   return fixedId('10000000', number);
 }
 
+function observedAttributes(
+  position: PositionCode,
+  overall: number,
+  observation: number,
+  index: number,
+) {
+  if (position === 'GK') {
+    return {
+      pace: null,
+      shooting: null,
+      passing: null,
+      dribbling: null,
+      defending: null,
+      physical: null,
+      goalkeeperDiving: Math.min(99, overall + observation),
+      goalkeeperHandling: Math.min(99, overall - 2 + observation),
+      goalkeeperKicking: Math.min(99, overall - 3 + observation),
+      goalkeeperReflexes: Math.min(99, overall + 1 + observation),
+      goalkeeperSpeed: Math.min(99, overall - 8 + observation),
+      goalkeeperPositioning: Math.min(99, overall + observation),
+    };
+  }
+
+  return {
+    pace: Math.min(99, 60 + (index % 20) + observation),
+    shooting: Math.min(99, 55 + (index % 22) + observation),
+    passing: Math.min(99, 58 + (index % 19) + observation),
+    dribbling: Math.min(99, 57 + (index % 21) + observation),
+    defending: Math.min(99, 52 + ((index * 2) % 28) + observation),
+    physical: Math.min(99, 61 + (index % 18) + observation),
+    goalkeeperDiving: null,
+    goalkeeperHandling: null,
+    goalkeeperKicking: null,
+    goalkeeperReflexes: null,
+    goalkeeperSpeed: null,
+    goalkeeperPositioning: null,
+  };
+}
+
 try {
   const existing = connection.sqlite
     .prepare('SELECT id FROM careers WHERE id = ?')
@@ -193,7 +232,6 @@ try {
       careerId: CAREER_ID,
       name,
       nationality: ['England', 'Spain', 'Germany', 'France'][index % 4],
-      birthDate: null,
       preferredFoot: index % 4 === 0 ? ('LEFT' as const) : ('RIGHT' as const),
       notes: null,
       archivedAt: null,
@@ -245,7 +283,7 @@ try {
       .run();
 
     const snapshotRows: Array<typeof playerSnapshots.$inferInsert> = [];
-    squad.forEach(([, , overall], index) => {
+    squad.forEach(([, position, overall], index) => {
       const count = index < 6 ? 3 : 1;
       for (let observation = 0; observation < count; observation += 1) {
         snapshotRows.push({
@@ -255,12 +293,7 @@ try {
           seasonId: SEASON_ID,
           recordedOn: ['2026-07-05', '2026-11-10', '2027-03-20'][observation],
           overall: overall + observation,
-          pace: Math.min(99, 60 + (index % 20) + observation),
-          shooting: Math.min(99, 55 + (index % 22) + observation),
-          passing: Math.min(99, 58 + (index % 19) + observation),
-          dribbling: Math.min(99, 57 + (index % 21) + observation),
-          defending: Math.min(99, 52 + ((index * 2) % 28) + observation),
-          physical: Math.min(99, 61 + (index % 18) + observation),
+          ...observedAttributes(position, overall, observation, index),
           recordedAge: 19 + (index % 12),
           marketValue: (overall - 55 + observation * 2) * 1_000_000_00,
           entrySource: 'MANUAL',
@@ -269,7 +302,7 @@ try {
         });
       }
     });
-    targetNames.forEach(([, , overall], index) => {
+    targetNames.forEach(([, position, overall], index) => {
       snapshotRows.push({
         id: fixedId('12000000', 300 + index),
         careerId: CAREER_ID,
@@ -277,12 +310,7 @@ try {
         seasonId: SEASON_ID,
         recordedOn: '2027-02-01',
         overall,
-        pace: null,
-        shooting: null,
-        passing: null,
-        dribbling: null,
-        defending: null,
-        physical: null,
+        ...observedAttributes(position, overall, 0, index),
         recordedAge: 20 + index,
         marketValue: (overall - 58) * 1_200_000_00,
         entrySource: 'MANUAL',

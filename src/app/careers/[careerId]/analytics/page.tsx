@@ -6,6 +6,10 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Select } from '@/components/ui/select';
 import { comparePlayers } from '@/domain/analytics';
 import {
+  ATTRIBUTE_ABBREVIATIONS,
+  attributeKeysForPosition,
+} from '@/domain/model/attributes';
+import {
   getAnalyticsData,
   getDevelopmentOverview,
 } from '@/server/queries/analytics-queries';
@@ -332,7 +336,7 @@ export default async function AnalyticsPage({
             <Select name="left" defaultValue={leftId} aria-label="Left player">
               {development.players.map((player) => (
                 <option key={player.id} value={player.id}>
-                  {player.name}
+                  {player.name} · {player.primaryPosition ?? '—'}
                 </option>
               ))}
             </Select>
@@ -343,7 +347,7 @@ export default async function AnalyticsPage({
             >
               {development.players.map((player) => (
                 <option key={player.id} value={player.id}>
-                  {player.name}
+                  {player.name} · {player.primaryPosition ?? '—'}
                 </option>
               ))}
             </Select>
@@ -370,25 +374,18 @@ export default async function AnalyticsPage({
                     {side.snapshot?.overall ?? '—'}
                   </p>
                   <div className="mt-4 grid grid-cols-3 gap-2">
-                    {(
-                      [
-                        'pace',
-                        'shooting',
-                        'passing',
-                        'dribbling',
-                        'defending',
-                        'physical',
-                      ] as const
-                    ).map((attribute) => (
-                      <div key={attribute}>
-                        <p className="text-subtle truncate text-[9px] uppercase">
-                          {attribute.slice(0, 3)}
-                        </p>
-                        <p className="tabular mt-0.5 text-xs font-semibold">
-                          {side.snapshot?.[attribute] ?? '—'}
-                        </p>
-                      </div>
-                    ))}
+                    {attributeKeysForPosition(side.player.primaryPosition).map(
+                      (attribute) => (
+                        <div key={attribute}>
+                          <p className="text-subtle truncate text-[9px] uppercase">
+                            {ATTRIBUTE_ABBREVIATIONS[attribute]}
+                          </p>
+                          <p className="tabular mt-0.5 text-xs font-semibold">
+                            {side.snapshot?.[attribute] ?? '—'}
+                          </p>
+                        </div>
+                      ),
+                    )}
                   </div>
                 </div>
               ))}

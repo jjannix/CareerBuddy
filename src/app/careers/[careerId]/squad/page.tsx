@@ -40,7 +40,7 @@ export default async function SquadPage({
         <EmptyState
           icon={Users}
           title="Your squad is empty"
-          description="Add a player with a primary position, OVR, squad role, and roster status. The first snapshot and open club tenure are saved together."
+          description="Add a player with an in-game observation date, primary position, OVR, squad role, and roster status. The first snapshot and open club tenure are saved together."
           action={
             <ButtonLink
               href={`/careers/${context.career.id}/squad/new${seasonQuery}`}

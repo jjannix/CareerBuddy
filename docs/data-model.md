@@ -3,8 +3,8 @@
 ## Principles
 
 All save-universe data is career-scoped. UUID strings are application-generated,
-football dates are YYYY-MM-DD, audit timestamps are UTC epoch milliseconds,
-and money is stored as non-negative integers in minor units.
+in-game football dates are YYYY-MM-DD, audit timestamps are UTC epoch
+milliseconds, and money is stored as non-negative integers in minor units.
 
 Every major child row carries career_id. Composite foreign keys pair it with
 the referenced ID, so a valid ID from a different career is still rejected.
@@ -15,6 +15,11 @@ Players are persistent identities shared by squad membership, historical
 appearances, transfers, and recruitment. Observed OVR, attributes, age, and
 market value live in append-only snapshots. The latest observation is selected
 by recorded_on, then created_at, then ID.
+
+Snapshot dates are dates from the career save and are never inferred from the
+computer clock. Outfield snapshots support pace, shooting, passing, dribbling,
+defending, and physical; goalkeeper snapshots support diving, handling,
+kicking, reflexes, speed, and positioning.
 
 ## Entity relationship diagram
 
@@ -68,7 +73,7 @@ erDiagram
 | player_positions      | Ordered primary and secondary position codes                     |
 | club_tenures          | Managed-club membership, joining/leaving, role and status        |
 | player_contracts      | Tenure-linked wage, expiry precision, and status history         |
-| player_snapshots      | Dated OVR, six optional attributes, age, and value               |
+| player_snapshots      | In-game date, OVR, position-specific attributes, age, and value  |
 | matches               | Result, opponent, competition, formation, and optional team data |
 | match_appearances     | Starting/substitute contribution and optional detail             |
 | transfers             | Direction, type, counterparty, fee, add-ons, and source          |

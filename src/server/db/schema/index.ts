@@ -183,7 +183,6 @@ export const players = sqliteTable(
       .references(() => careers.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     nationality: text('nationality'),
-    birthDate: text('birth_date'),
     preferredFoot: text('preferred_foot', { enum: ['LEFT', 'RIGHT'] }),
     notes: text('notes'),
     archivedAt: integer('archived_at'),
@@ -358,6 +357,12 @@ export const playerSnapshots = sqliteTable(
     dribbling: integer('dribbling'),
     defending: integer('defending'),
     physical: integer('physical'),
+    goalkeeperDiving: integer('goalkeeper_diving'),
+    goalkeeperHandling: integer('goalkeeper_handling'),
+    goalkeeperKicking: integer('goalkeeper_kicking'),
+    goalkeeperReflexes: integer('goalkeeper_reflexes'),
+    goalkeeperSpeed: integer('goalkeeper_speed'),
+    goalkeeperPositioning: integer('goalkeeper_positioning'),
     recordedAge: integer('recorded_age'),
     marketValue: integer('market_value'),
     entrySource: text('entry_source', { enum: ['MANUAL', 'IMPORT'] })
@@ -396,7 +401,13 @@ export const playerSnapshots = sqliteTable(
         AND (${table.passing} IS NULL OR ${table.passing} BETWEEN 1 AND 99)
         AND (${table.dribbling} IS NULL OR ${table.dribbling} BETWEEN 1 AND 99)
         AND (${table.defending} IS NULL OR ${table.defending} BETWEEN 1 AND 99)
-        AND (${table.physical} IS NULL OR ${table.physical} BETWEEN 1 AND 99)`,
+        AND (${table.physical} IS NULL OR ${table.physical} BETWEEN 1 AND 99)
+        AND (${table.goalkeeperDiving} IS NULL OR ${table.goalkeeperDiving} BETWEEN 1 AND 99)
+        AND (${table.goalkeeperHandling} IS NULL OR ${table.goalkeeperHandling} BETWEEN 1 AND 99)
+        AND (${table.goalkeeperKicking} IS NULL OR ${table.goalkeeperKicking} BETWEEN 1 AND 99)
+        AND (${table.goalkeeperReflexes} IS NULL OR ${table.goalkeeperReflexes} BETWEEN 1 AND 99)
+        AND (${table.goalkeeperSpeed} IS NULL OR ${table.goalkeeperSpeed} BETWEEN 1 AND 99)
+        AND (${table.goalkeeperPositioning} IS NULL OR ${table.goalkeeperPositioning} BETWEEN 1 AND 99)`,
     ),
     check(
       'player_snapshots_age_check',

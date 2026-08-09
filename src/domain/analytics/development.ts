@@ -1,5 +1,8 @@
 import { elapsedWeeks } from '@/lib/dates';
+import { ATTRIBUTE_KEYS, type AttributeKey } from '@/domain/model/attributes';
 import type { AttributeSet } from '@/domain/model/value-types';
+
+export type { AttributeKey } from '@/domain/model/attributes';
 
 export interface DevelopmentSnapshot extends AttributeSet {
   id: string;
@@ -9,17 +12,6 @@ export interface DevelopmentSnapshot extends AttributeSet {
   createdAt: number;
   marketValue?: number | null;
 }
-
-export type AttributeKey = Exclude<keyof AttributeSet, 'overall'>;
-
-const ATTRIBUTE_KEYS: AttributeKey[] = [
-  'pace',
-  'shooting',
-  'passing',
-  'dribbling',
-  'defending',
-  'physical',
-];
 
 function sortSnapshots(snapshots: readonly DevelopmentSnapshot[]) {
   return [...snapshots].sort(
@@ -107,6 +99,7 @@ export function calculateDevelopmentTrend(
 export interface PlayerReference {
   id: string;
   name: string;
+  primaryPosition?: string | null;
 }
 
 export function selectMostImprovedPlayer(

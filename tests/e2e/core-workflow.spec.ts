@@ -26,6 +26,10 @@ test('empty app creates a career and persists a squad player', async ({
   await page.getByLabel('Player name').fill('Test Keeper');
   await page.getByLabel('Primary position').selectOption('GK');
   await page.getByLabel('OVR').fill('72');
+  await page.getByLabel('In-game date').fill('2026-08-01');
+  await page.getByRole('button', { name: 'Optional details' }).click();
+  await page.getByLabel('Diving').fill('74');
+  await page.getByLabel('Reflexes').fill('76');
   await page.getByRole('button', { name: 'Add to squad' }).click();
 
   await expect(page.getByRole('link', { name: 'Test Keeper' })).toBeVisible();

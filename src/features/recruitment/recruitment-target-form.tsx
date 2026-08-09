@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { LoaderCircle, Save } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/field';
@@ -16,7 +16,10 @@ import {
   PRIORITIES,
   SCOUTING_STATUSES,
 } from '@/domain/model/enums';
-import { todayDateOnly } from '@/lib/dates';
+import {
+  ATTRIBUTE_LABELS,
+  attributeKeysForPosition,
+} from '@/domain/model/attributes';
 import { parseMoneyInput } from '@/lib/money';
 import { createRecruitmentTargetSchema } from '@/lib/validation';
 import { createRecruitmentTargetAction } from './actions';
@@ -70,7 +73,7 @@ export function RecruitmentTargetForm({
       contractExpiryPrecision: 'UNKNOWN',
       notes: '',
       initialSnapshot: {
-        recordedOn: todayDateOnly(),
+        recordedOn: '',
         overall: 70,
         pace: null,
         shooting: null,
@@ -78,6 +81,12 @@ export function RecruitmentTargetForm({
         dribbling: null,
         defending: null,
         physical: null,
+        goalkeeperDiving: null,
+        goalkeeperHandling: null,
+        goalkeeperKicking: null,
+        goalkeeperReflexes: null,
+        goalkeeperSpeed: null,
+        goalkeeperPositioning: null,
         recordedAge: null,
         marketValue: null,
       },
@@ -99,11 +108,17 @@ export function RecruitmentTargetForm({
       notes: '',
       initialSnapshot: {
         ...form.getValues('initialSnapshot'),
-        recordedOn: todayDateOnly(),
+        recordedOn: '',
       },
     });
     router.refresh();
   });
+
+  const selectedPrimary = useWatch({
+    control: form.control,
+    name: 'primaryPosition',
+  });
+  const snapshotAttributes = attributeKeysForPosition(selectedPrimary);
 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
@@ -223,7 +238,13 @@ export function RecruitmentTargetForm({
       <div className="border-border bg-surface-soft rounded-lg border p-4">
         <p className="mb-4 text-sm font-semibold">Initial observation</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="Recorded on" htmlFor="targetRecordedOn" required>
+          <Field
+            label="In-game date"
+            htmlFor="targetRecordedOn"
+            hint="Date shown in your save"
+            required
+            error={form.formState.errors.initialSnapshot?.recordedOn?.message}
+          >
             <Input
               id="targetRecordedOn"
               type="date"
@@ -261,6 +282,24 @@ export function RecruitmentTargetForm({
               })}
             />
           </Field>
+          {snapshotAttributes.map((attribute) => (
+            <Field
+              key={attribute}
+              label={ATTRIBUTE_LABELS[attribute]}
+              htmlFor={`target-${attribute}`}
+              hint="Optional"
+            >
+              <Input
+                id={`target-${attribute}`}
+                type="number"
+                min={1}
+                max={99}
+                {...form.register(`initialSnapshot.${attribute}`, {
+                  setValueAs: optionalNumber,
+                })}
+              />
+            </Field>
+          ))}
         </div>
       </div>
 

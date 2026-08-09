@@ -28,6 +28,12 @@ function snapshot(
     dribbling: 70,
     defending: 70,
     physical: 70,
+    goalkeeperDiving: null,
+    goalkeeperHandling: null,
+    goalkeeperKicking: null,
+    goalkeeperReflexes: null,
+    goalkeeperSpeed: null,
+    goalkeeperPositioning: null,
     marketValue: null,
     ...extras,
   };
@@ -66,6 +72,21 @@ describe('development analytics', () => {
     );
     expect(delta.overall).toBe(2);
     expect(delta.attributes.pace).toBeNull();
+  });
+
+  it('calculates goalkeeper-specific attribute deltas', () => {
+    const delta = calculateSnapshotDeltas(
+      snapshot('1', 'gk1', 's1', '2026-08-01', 74, {
+        goalkeeperDiving: 73,
+        goalkeeperReflexes: 76,
+      }),
+      snapshot('2', 'gk1', 's1', '2026-09-01', 75, {
+        goalkeeperDiving: 75,
+        goalkeeperReflexes: 77,
+      }),
+    );
+    expect(delta.attributes.goalkeeperDiving).toBe(2);
+    expect(delta.attributes.goalkeeperReflexes).toBe(1);
   });
 
   it('selects most improved from only the requested season', () => {

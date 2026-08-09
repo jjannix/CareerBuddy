@@ -52,7 +52,6 @@ function squadInput(careerId: string, seasonId: string, name: string) {
     seasonId,
     name,
     nationality: null,
-    birthDate: null,
     preferredFoot: 'RIGHT' as const,
     notes: null,
     primaryPosition: 'CM' as const,
@@ -81,6 +80,40 @@ function squadInput(careerId: string, seasonId: string, name: string) {
 }
 
 describe('career-scoped persistence', () => {
+  it('persists goalkeeper-specific snapshot ratings', async () => {
+    const career = await createCareer(
+      testDatabase.db,
+      careerInput('Keepers United'),
+    );
+    const input = squadInput(career.careerId, career.seasonId, 'Casey Keeper');
+    const created = await createSquadPlayer(testDatabase.db, {
+      ...input,
+      primaryPosition: 'GK',
+      snapshot: {
+        ...input.snapshot,
+        goalkeeperDiving: 76,
+        goalkeeperHandling: 72,
+        goalkeeperKicking: 70,
+        goalkeeperReflexes: 78,
+        goalkeeperSpeed: 62,
+        goalkeeperPositioning: 74,
+      },
+    });
+
+    const [snapshot] = await testDatabase.db
+      .select()
+      .from(playerSnapshots)
+      .where(eq(playerSnapshots.id, created.snapshotId));
+    expect(snapshot).toMatchObject({
+      goalkeeperDiving: 76,
+      goalkeeperHandling: 72,
+      goalkeeperKicking: 70,
+      goalkeeperReflexes: 78,
+      goalkeeperSpeed: 62,
+      goalkeeperPositioning: 74,
+    });
+  });
+
   it('rejects a cross-career player reference', async () => {
     const left = await createCareer(testDatabase.db, careerInput('Left FC'));
     const right = await createCareer(testDatabase.db, careerInput('Right FC'));

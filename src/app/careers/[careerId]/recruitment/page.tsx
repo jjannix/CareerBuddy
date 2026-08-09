@@ -96,7 +96,7 @@ export default async function RecruitmentPage({
         <EmptyState
           icon={Radar}
           title="The recruitment board is empty"
-          description="Add a target with an initial observed OVR. Club, estimates, contract details, and individual attributes can remain unknown."
+          description="Add a target with an in-game observation date and OVR. Club, estimates, contract details, and position-specific ratings can remain unknown."
         />
       ) : (
         <>

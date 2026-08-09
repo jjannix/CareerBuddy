@@ -1,3 +1,5 @@
+import type { AttributeKey } from './attributes';
+
 export type DateOnly = string & { readonly __dateOnly: unique symbol };
 
 export interface Money {
@@ -5,15 +7,9 @@ export interface Money {
   currencyCode: string;
 }
 
-export interface AttributeSet {
+export type AttributeSet = {
   overall: number;
-  pace: number | null;
-  shooting: number | null;
-  passing: number | null;
-  dribbling: number | null;
-  defending: number | null;
-  physical: number | null;
-}
+} & Record<AttributeKey, number | null>;
 
 export interface SampledMetric {
   value: number | null;

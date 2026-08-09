@@ -45,6 +45,12 @@ export const attributeSetSchema = z.object({
   dribbling: attributeSchema,
   defending: attributeSchema,
   physical: attributeSchema,
+  goalkeeperDiving: attributeSchema,
+  goalkeeperHandling: attributeSchema,
+  goalkeeperKicking: attributeSchema,
+  goalkeeperReflexes: attributeSchema,
+  goalkeeperSpeed: attributeSchema,
+  goalkeeperPositioning: attributeSchema,
 });
 
 export const createCareerSchema = z
@@ -109,7 +115,6 @@ export const createSquadPlayerSchema = z
     seasonId: idSchema,
     name: z.string().trim().min(1).max(120),
     nationality: z.string().trim().max(80).optional().nullable(),
-    birthDate: optionalDateOnlySchema,
     preferredFoot: z.enum(PREFERRED_FEET).optional().nullable(),
     notes: optionalTextSchema,
     primaryPosition: z.enum(POSITION_CODES),
@@ -160,7 +165,6 @@ export const updatePlayerIdentitySchema = z.object({
   playerId: idSchema,
   name: z.string().trim().min(1).max(120),
   nationality: z.string().trim().max(80).optional().nullable(),
-  birthDate: optionalDateOnlySchema,
   preferredFoot: z.enum(PREFERRED_FEET).optional().nullable(),
   notes: optionalTextSchema,
   primaryPosition: z.enum(POSITION_CODES),

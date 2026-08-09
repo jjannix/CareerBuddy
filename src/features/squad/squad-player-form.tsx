@@ -18,7 +18,10 @@ import {
   ROSTER_STATUSES,
   SQUAD_ROLES,
 } from '@/domain/model/enums';
-import { todayDateOnly } from '@/lib/dates';
+import {
+  ATTRIBUTE_LABELS,
+  attributeKeysForPosition,
+} from '@/domain/model/attributes';
 import { parseMoneyInput } from '@/lib/money';
 import { createSquadPlayerSchema } from '@/lib/validation';
 import { createSquadPlayerAction } from './actions';
@@ -74,13 +77,12 @@ export function SquadPlayerForm({
       seasonId,
       name: '',
       nationality: '',
-      birthDate: null,
       preferredFoot: null,
       notes: '',
       primaryPosition: 'CM',
       secondaryPositions: [],
       snapshot: {
-        recordedOn: todayDateOnly(),
+        recordedOn: '',
         overall: 70,
         pace: null,
         shooting: null,
@@ -88,6 +90,12 @@ export function SquadPlayerForm({
         dribbling: null,
         defending: null,
         physical: null,
+        goalkeeperDiving: null,
+        goalkeeperHandling: null,
+        goalkeeperKicking: null,
+        goalkeeperReflexes: null,
+        goalkeeperSpeed: null,
+        goalkeeperPositioning: null,
         recordedAge: null,
         marketValue: null,
         entrySource: 'MANUAL',
@@ -126,6 +134,7 @@ export function SquadPlayerForm({
     control: form.control,
     name: 'primaryPosition',
   });
+  const snapshotAttributes = attributeKeysForPosition(selectedPrimary);
 
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
@@ -161,7 +170,7 @@ export function SquadPlayerForm({
           </Button>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-7">
           <Field
             label="Player name"
             htmlFor="name"
@@ -197,6 +206,18 @@ export function SquadPlayerForm({
               min={1}
               max={99}
               {...form.register('snapshot.overall', { valueAsNumber: true })}
+            />
+          </Field>
+          <Field
+            label="In-game date"
+            htmlFor="recordedOn"
+            required
+            error={form.formState.errors.snapshot?.recordedOn?.message}
+          >
+            <Input
+              id="recordedOn"
+              type="date"
+              {...form.register('snapshot.recordedOn')}
             />
           </Field>
           <Field label="Squad role" htmlFor="squadRole" required>
@@ -242,13 +263,6 @@ export function SquadPlayerForm({
                 >
                   <Input id="nationality" {...form.register('nationality')} />
                 </Field>
-                <Field label="Birth date" htmlFor="birthDate" hint="Optional">
-                  <Input
-                    id="birthDate"
-                    type="date"
-                    {...form.register('birthDate')}
-                  />
-                </Field>
                 <Field
                   label="Preferred foot"
                   htmlFor="preferredFoot"
@@ -292,21 +306,13 @@ export function SquadPlayerForm({
             </section>
 
             <section className="p-5 sm:p-6">
-              <h3 className="mb-4 text-sm font-semibold">
-                Initial development snapshot
-              </h3>
+              <h3 className="text-sm font-semibold">Snapshot details</h3>
+              <p className="text-muted mt-1 mb-4 text-xs">
+                {selectedPrimary === 'GK'
+                  ? 'Goalkeeper ratings follow the six attributes shown in EA FC.'
+                  : 'Outfield ratings follow the six attributes shown in EA FC.'}
+              </p>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Field
-                  label="Snapshot date"
-                  htmlFor="recordedOn"
-                  error={form.formState.errors.snapshot?.recordedOn?.message}
-                >
-                  <Input
-                    id="recordedOn"
-                    type="date"
-                    {...form.register('snapshot.recordedOn')}
-                  />
-                </Field>
                 <Field
                   label="Observed age"
                   htmlFor="recordedAge"
@@ -335,72 +341,24 @@ export function SquadPlayerForm({
                     })}
                   />
                 </Field>
-                <Field label="Pace" htmlFor="pace" hint="Optional">
-                  <Input
-                    id="pace"
-                    type="number"
-                    min={1}
-                    max={99}
-                    {...form.register('snapshot.pace', {
-                      setValueAs: optionalNumber,
-                    })}
-                  />
-                </Field>
-                <Field label="Shooting" htmlFor="shooting" hint="Optional">
-                  <Input
-                    id="shooting"
-                    type="number"
-                    min={1}
-                    max={99}
-                    {...form.register('snapshot.shooting', {
-                      setValueAs: optionalNumber,
-                    })}
-                  />
-                </Field>
-                <Field label="Passing" htmlFor="passing" hint="Optional">
-                  <Input
-                    id="passing"
-                    type="number"
-                    min={1}
-                    max={99}
-                    {...form.register('snapshot.passing', {
-                      setValueAs: optionalNumber,
-                    })}
-                  />
-                </Field>
-                <Field label="Dribbling" htmlFor="dribbling" hint="Optional">
-                  <Input
-                    id="dribbling"
-                    type="number"
-                    min={1}
-                    max={99}
-                    {...form.register('snapshot.dribbling', {
-                      setValueAs: optionalNumber,
-                    })}
-                  />
-                </Field>
-                <Field label="Defending" htmlFor="defending" hint="Optional">
-                  <Input
-                    id="defending"
-                    type="number"
-                    min={1}
-                    max={99}
-                    {...form.register('snapshot.defending', {
-                      setValueAs: optionalNumber,
-                    })}
-                  />
-                </Field>
-                <Field label="Physical" htmlFor="physical" hint="Optional">
-                  <Input
-                    id="physical"
-                    type="number"
-                    min={1}
-                    max={99}
-                    {...form.register('snapshot.physical', {
-                      setValueAs: optionalNumber,
-                    })}
-                  />
-                </Field>
+                {snapshotAttributes.map((attribute) => (
+                  <Field
+                    key={attribute}
+                    label={ATTRIBUTE_LABELS[attribute]}
+                    htmlFor={`snapshot-${attribute}`}
+                    hint="Optional"
+                  >
+                    <Input
+                      id={`snapshot-${attribute}`}
+                      type="number"
+                      min={1}
+                      max={99}
+                      {...form.register(`snapshot.${attribute}`, {
+                        setValueAs: optionalNumber,
+                      })}
+                    />
+                  </Field>
+                ))}
               </div>
             </section>
 
@@ -490,7 +448,7 @@ export function SquadPlayerForm({
 
       <div className="border-border bg-background/90 sticky bottom-20 flex items-center justify-between gap-3 rounded-xl border p-3 backdrop-blur md:bottom-4">
         <p className="text-muted text-xs">
-          Five fields are enough to get started.
+          Six fields are enough to get started.
         </p>
         <Button type="submit" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? (

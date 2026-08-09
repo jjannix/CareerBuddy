@@ -7,7 +7,11 @@ import { ButtonLink } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
 import { calculateSnapshotDeltas } from '@/domain/analytics';
-import { formatDateOnly, todayDateOnly } from '@/lib/dates';
+import {
+  ATTRIBUTE_LABELS,
+  attributeKeysForPosition,
+} from '@/domain/model/attributes';
+import { formatDateOnly } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { SnapshotForm } from '@/features/squad/snapshot-form';
 import { getCareerContext } from '@/server/queries/career-queries';
@@ -55,8 +59,10 @@ export default async function PlayerDetailPage({
   const editingSnapshot = editSnapshotId
     ? detail.snapshots.find((snapshot) => snapshot.id === editSnapshotId)
     : null;
+  const primaryPosition = detail.positions[0]?.positionCode ?? null;
+  const snapshotAttributes = attributeKeysForPosition(primaryPosition);
   const formDefaults = editingSnapshot ?? {
-    recordedOn: todayDateOnly(),
+    recordedOn: '',
     overall: latest?.overall ?? 70,
     pace: latest?.pace ?? null,
     shooting: latest?.shooting ?? null,
@@ -64,6 +70,12 @@ export default async function PlayerDetailPage({
     dribbling: latest?.dribbling ?? null,
     defending: latest?.defending ?? null,
     physical: latest?.physical ?? null,
+    goalkeeperDiving: latest?.goalkeeperDiving ?? null,
+    goalkeeperHandling: latest?.goalkeeperHandling ?? null,
+    goalkeeperKicking: latest?.goalkeeperKicking ?? null,
+    goalkeeperReflexes: latest?.goalkeeperReflexes ?? null,
+    goalkeeperSpeed: latest?.goalkeeperSpeed ?? null,
+    goalkeeperPositioning: latest?.goalkeeperPositioning ?? null,
     recordedAge: latest?.recordedAge ?? null,
     marketValue: latest?.marketValue ?? null,
   };
@@ -146,22 +158,13 @@ export default async function PlayerDetailPage({
           <CardContent>
             {latest ? (
               <div className="grid grid-cols-2 gap-x-5 gap-y-3">
-                {(
-                  [
-                    'pace',
-                    'shooting',
-                    'passing',
-                    'dribbling',
-                    'defending',
-                    'physical',
-                  ] as const
-                ).map((attribute) => (
+                {snapshotAttributes.map((attribute) => (
                   <div
                     key={attribute}
                     className="border-border flex items-center justify-between border-b pb-2"
                   >
-                    <span className="text-muted text-xs capitalize">
-                      {attribute}
+                    <span className="text-muted text-xs">
+                      {ATTRIBUTE_LABELS[attribute]}
                     </span>
                     <span className="tabular text-sm font-semibold">
                       {latest[attribute] ?? '—'}
@@ -222,7 +225,7 @@ export default async function PlayerDetailPage({
             <p className="text-subtle mt-1 text-xs">
               {editingSnapshot
                 ? 'This changes the selected historical observation.'
-                : 'Values are prefilled from the latest observation and append a new row.'}
+                : 'Choose the date shown in your save. Ratings are prefilled from the latest observation.'}
             </p>
           </div>
           {editingSnapshot ? (
@@ -240,6 +243,7 @@ export default async function PlayerDetailPage({
             careerId={careerId}
             playerId={playerId}
             seasonId={context.selectedSeason.id}
+            primaryPosition={primaryPosition}
             defaults={formDefaults}
           />
         </CardContent>
@@ -249,7 +253,7 @@ export default async function PlayerDetailPage({
         <CardHeader>
           <h2 className="text-sm font-semibold">Snapshot history</h2>
           <p className="text-subtle mt-1 text-xs">
-            Stable order: date, creation time, then ID
+            In-game dates · stable order by date, creation time, then ID
           </p>
         </CardHeader>
         <div className="overflow-x-auto">
