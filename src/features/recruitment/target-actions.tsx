@@ -4,6 +4,7 @@ import { Check, LoaderCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { DateOnlyInput } from '@/components/ui/date-only-input';
 import { Field, FormError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -12,7 +13,6 @@ import type {
   Priority,
   ScoutingStatus,
 } from '@/domain/model/enums';
-import { todayDateOnly } from '@/lib/dates';
 import { parseMoneyInput } from '@/lib/money';
 import {
   markTargetSignedAction,
@@ -176,11 +176,9 @@ export function TargetActions({
             className="border-positive/25 bg-positive-soft mt-3 grid gap-3 rounded-lg border p-3 sm:grid-cols-2"
           >
             <Field label="Transfer date" htmlFor={`sign-date-${target.id}`}>
-              <Input
+              <DateOnlyInput
                 id={`sign-date-${target.id}`}
                 name="transferredOn"
-                type="date"
-                defaultValue={todayDateOnly()}
                 required
                 className="h-9"
               />

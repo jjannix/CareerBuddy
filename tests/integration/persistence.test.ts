@@ -5,7 +5,11 @@ import {
   createCareer,
   startNextSeason,
 } from '@/server/services/career-service';
-import { createSquadPlayer } from '@/server/services/player-service';
+import {
+  addPlayerSnapshot,
+  createSquadPlayer,
+  deletePlayerSnapshot,
+} from '@/server/services/player-service';
 import {
   createRecruitmentTarget,
   markTargetSigned,
@@ -112,6 +116,46 @@ describe('career-scoped persistence', () => {
       goalkeeperSpeed: 62,
       goalkeeperPositioning: 74,
     });
+  });
+
+  it('deletes only the requested player snapshot', async () => {
+    const career = await createCareer(
+      testDatabase.db,
+      careerInput('Snapshot City'),
+    );
+    const player = await createSquadPlayer(
+      testDatabase.db,
+      squadInput(career.careerId, career.seasonId, 'Snapshot Player'),
+    );
+    const added = await addPlayerSnapshot(testDatabase.db, {
+      careerId: career.careerId,
+      playerId: player.playerId,
+      seasonId: career.seasonId,
+      recordedOn: '2026-09-01',
+      overall: 71,
+      pace: null,
+      shooting: null,
+      passing: null,
+      dribbling: null,
+      defending: null,
+      physical: null,
+      recordedAge: null,
+      marketValue: null,
+      entrySource: 'MANUAL',
+    });
+
+    await deletePlayerSnapshot(testDatabase.db, {
+      careerId: career.careerId,
+      playerId: player.playerId,
+      snapshotId: added.snapshotId,
+    });
+
+    const snapshots = await testDatabase.db
+      .select()
+      .from(playerSnapshots)
+      .where(eq(playerSnapshots.playerId, player.playerId));
+    expect(snapshots).toHaveLength(1);
+    expect(snapshots[0].id).toBe(player.snapshotId);
   });
 
   it('rejects a cross-career player reference', async () => {

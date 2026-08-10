@@ -14,12 +14,20 @@ import {
   TRANSFER_TYPES,
   VENUES,
 } from '@/domain/model/enums';
-import { isDateOnly } from '@/lib/dates';
+import { normalizeDateOnly } from '@/lib/dates';
 
 export const idSchema = z.string().uuid();
-export const dateOnlySchema = z
-  .string()
-  .refine(isDateOnly, 'Use a valid YYYY-MM-DD date.');
+export const dateOnlySchema = z.string().transform((value, context) => {
+  const normalized = normalizeDateOnly(value);
+  if (!normalized) {
+    context.addIssue({
+      code: 'custom',
+      message: 'Use a valid date in DD.MM.YY or DD.MM.YYYY format.',
+    });
+    return z.NEVER;
+  }
+  return normalized;
+});
 export const optionalDateOnlySchema = z
   .union([dateOnlySchema, z.literal(''), z.null()])
   .optional()
@@ -196,6 +204,12 @@ export const addPlayerSnapshotSchema = attributeSetSchema.extend({
 });
 
 export const correctPlayerSnapshotSchema = addPlayerSnapshotSchema.extend({
+  snapshotId: idSchema,
+});
+
+export const deletePlayerSnapshotSchema = z.object({
+  careerId: idSchema,
+  playerId: idSchema,
   snapshotId: idSchema,
 });
 
@@ -378,6 +392,9 @@ export type ArchivePlayerInput = z.input<typeof archivePlayerSchema>;
 export type AddPlayerSnapshotInput = z.input<typeof addPlayerSnapshotSchema>;
 export type CorrectPlayerSnapshotInput = z.input<
   typeof correctPlayerSnapshotSchema
+>;
+export type DeletePlayerSnapshotInput = z.input<
+  typeof deletePlayerSnapshotSchema
 >;
 export type CreateMatchInput = z.input<typeof createMatchSchema>;
 export type UpdateMatchInput = z.input<typeof updateMatchSchema>;

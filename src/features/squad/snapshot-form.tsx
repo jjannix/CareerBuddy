@@ -8,11 +8,13 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/field';
+import { DateOnlyInput } from '@/components/ui/date-only-input';
 import { Input } from '@/components/ui/input';
 import {
   ATTRIBUTE_LABELS,
   attributeKeysForPosition,
 } from '@/domain/model/attributes';
+import { formatDateInput } from '@/lib/dates';
 import { parseMoneyInput } from '@/lib/money';
 import { addPlayerSnapshotSchema } from '@/lib/validation';
 import { addPlayerSnapshotAction, updatePlayerSnapshotAction } from './actions';
@@ -76,7 +78,7 @@ export function SnapshotForm({
       careerId,
       playerId,
       seasonId,
-      recordedOn: defaults.recordedOn,
+      recordedOn: formatDateInput(defaults.recordedOn),
       overall: defaults.overall,
       pace: defaults.pace,
       shooting: defaults.shooting,
@@ -120,15 +122,11 @@ export function SnapshotForm({
         <Field
           label="In-game date"
           htmlFor="snapshotDate"
-          hint="Date shown in your save"
+          hint="DD.MM.YYYY · date shown in your save"
           required
           error={form.formState.errors.recordedOn?.message}
         >
-          <Input
-            id="snapshotDate"
-            type="date"
-            {...form.register('recordedOn')}
-          />
+          <DateOnlyInput id="snapshotDate" {...form.register('recordedOn')} />
         </Field>
         <Field
           label="OVR"

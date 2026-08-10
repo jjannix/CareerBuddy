@@ -14,6 +14,7 @@ import {
 import { formatDateOnly } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { SnapshotForm } from '@/features/squad/snapshot-form';
+import { DeleteSnapshotButton } from '@/features/squad/delete-snapshot-button';
 import { getCareerContext } from '@/server/queries/career-queries';
 import { getPlayerDetail } from '@/server/queries/squad-queries';
 
@@ -288,13 +289,20 @@ export default async function PlayerDetailPage({
                     <Badge tone="neutral">{snapshot.entrySource}</Badge>
                   </td>
                   <td className="text-right">
-                    <Link
-                      href={`/careers/${careerId}/squad/${playerId}?${seasonQuery}&editSnapshot=${snapshot.id}#snapshot`}
-                      className="text-cyan inline-flex items-center gap-1 text-xs font-semibold"
-                    >
-                      <Pencil className="size-3" aria-hidden />
-                      Correct
-                    </Link>
+                    <div className="flex items-center justify-end gap-2">
+                      <Link
+                        href={`/careers/${careerId}/squad/${playerId}?${seasonQuery}&editSnapshot=${snapshot.id}#snapshot`}
+                        className="text-cyan inline-flex items-center gap-1 text-xs font-semibold"
+                      >
+                        <Pencil className="size-3" aria-hidden />
+                        Correct
+                      </Link>
+                      <DeleteSnapshotButton
+                        careerId={careerId}
+                        playerId={playerId}
+                        snapshotId={snapshot.id}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}

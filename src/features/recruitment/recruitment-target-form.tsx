@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
+import { DateOnlyInput } from '@/components/ui/date-only-input';
 import { Field, FormError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -200,9 +201,8 @@ export function RecruitmentTargetForm({
           htmlFor="targetContract"
           hint="Optional"
         >
-          <Input
+          <DateOnlyInput
             id="targetContract"
-            type="date"
             {...form.register('contractExpiresOn')}
           />
         </Field>
@@ -241,13 +241,12 @@ export function RecruitmentTargetForm({
           <Field
             label="In-game date"
             htmlFor="targetRecordedOn"
-            hint="Date shown in your save"
+            hint="DD.MM.YYYY · date shown in your save"
             required
             error={form.formState.errors.initialSnapshot?.recordedOn?.message}
           >
-            <Input
+            <DateOnlyInput
               id="targetRecordedOn"
-              type="date"
               {...form.register('initialSnapshot.recordedOn')}
             />
           </Field>

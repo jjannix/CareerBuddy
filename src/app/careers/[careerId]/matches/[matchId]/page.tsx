@@ -59,6 +59,7 @@ export default async function MatchDetailPage({
         position: appearance.positionCode,
         overall: null,
         rosterStatus: 'HISTORICAL',
+        squadRole: 'HISTORICAL' as const,
       }));
 
     return (

@@ -207,6 +207,7 @@ export async function listLineupOptions(careerId: string) {
     position: row.positions[0]?.positionCode ?? null,
     overall: row.latestSnapshot?.overall ?? null,
     rosterStatus: row.tenure.rosterStatus,
+    squadRole: row.tenure.squadRole,
   }));
 }
 

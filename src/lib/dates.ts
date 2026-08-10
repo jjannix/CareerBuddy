@@ -1,6 +1,7 @@
 import type { DateOnly } from '@/domain/model/value-types';
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+const DISPLAY_DATE = /^(\d{2})[./-](\d{2})[./-](\d{2}|\d{4})$/;
 
 export function isDateOnly(value: string): value is DateOnly {
   if (!DATE_ONLY.test(value)) return false;
@@ -18,8 +19,30 @@ export function toDateOnly(value: string): DateOnly {
   return value;
 }
 
-export function todayDateOnly(): DateOnly {
-  return new Date().toISOString().slice(0, 10) as DateOnly;
+export function normalizeDateOnly(value: string): DateOnly | null {
+  if (isDateOnly(value)) return value;
+  const match = DISPLAY_DATE.exec(value.trim());
+  if (!match) return null;
+  const [, day, month, yearPart] = match;
+  const year = yearPart.length === 2 ? `20${yearPart}` : yearPart;
+  const normalized = `${year}-${month}-${day}`;
+  return isDateOnly(normalized) ? normalized : null;
+}
+
+export function formatDateInput(value: string | null | undefined) {
+  if (!value) return '';
+  if (isDateOnly(value)) {
+    const [year, month, day] = value.split('-');
+    return `${day}.${month}.${year}`;
+  }
+  return value;
+}
+
+export function formatDateEntry(value: string) {
+  const digits = value.replace(/\D/g, '').slice(0, 8);
+  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 8)]
+    .filter(Boolean)
+    .join('.');
 }
 
 export function elapsedWeeks(from: DateOnly | string, to: DateOnly | string) {

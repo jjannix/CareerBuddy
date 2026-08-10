@@ -7,11 +7,11 @@ import { useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
+import { DateOnlyInput } from '@/components/ui/date-only-input';
 import { Field, FormError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { todayDateOnly } from '@/lib/dates';
 import { parseMoneyInput } from '@/lib/money';
 import { createTransferSchema } from '@/lib/validation';
 import { createTransferAction } from './actions';
@@ -45,7 +45,7 @@ export function TransferForm({
       careerId,
       seasonId,
       playerId: players[0]?.id ?? '',
-      transferredOn: todayDateOnly(),
+      transferredOn: '',
       direction: 'IN',
       type: 'PERMANENT',
       counterpartyClubName: '',
@@ -70,7 +70,7 @@ export function TransferForm({
     }
     form.reset({
       ...form.getValues(),
-      transferredOn: todayDateOnly(),
+      transferredOn: '',
       fee: 0,
       addOns: 0,
       notes: '',
@@ -100,10 +100,14 @@ export function TransferForm({
             ))}
           </Select>
         </Field>
-        <Field label="Date" htmlFor="transferDate" required>
-          <Input
+        <Field
+          label="In-game date"
+          htmlFor="transferDate"
+          hint="DD.MM.YYYY"
+          required
+        >
+          <DateOnlyInput
             id="transferDate"
-            type="date"
             {...form.register('transferredOn')}
           />
         </Field>
@@ -192,9 +196,8 @@ export function TransferForm({
                   />
                 </Field>
                 <Field label="Due on" htmlFor={`installment-date-${index}`}>
-                  <Input
+                  <DateOnlyInput
                     id={`installment-date-${index}`}
-                    type="date"
                     {...form.register(`installments.${index}.dueOn`)}
                   />
                 </Field>

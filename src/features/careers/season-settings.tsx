@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { DateOnlyInput } from '@/components/ui/date-only-input';
 import { Field, FormError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -94,10 +95,10 @@ export function NextSeasonForm({
           />
         </Field>
         <Field label="Starts on" htmlFor="nextStartsOn" hint="Optional">
-          <Input id="nextStartsOn" type="date" {...form.register('startsOn')} />
+          <DateOnlyInput id="nextStartsOn" {...form.register('startsOn')} />
         </Field>
         <Field label="Ends on" htmlFor="nextEndsOn" hint="Optional">
-          <Input id="nextEndsOn" type="date" {...form.register('endsOn')} />
+          <DateOnlyInput id="nextEndsOn" {...form.register('endsOn')} />
         </Field>
         <Field label="Opening budget" htmlFor="nextBudget" hint="Try 75m">
           <Input

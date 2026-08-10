@@ -7,24 +7,22 @@ import { useForm } from 'react-hook-form';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { DateOnlyInput } from '@/components/ui/date-only-input';
 import { Field, FormError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { POSITION_CODES } from '@/domain/model/enums';
-import { todayDateOnly } from '@/lib/dates';
+import { formatDateInput } from '@/lib/dates';
 import { createMatchSchema, type CreateMatchInput } from '@/lib/validation';
 import { createMatchAction, updateMatchAction } from './actions';
+import {
+  flattenLineupGroups,
+  groupLineupPlayers,
+  type LineupPlayerOption,
+} from './lineup-groups';
 
 type TeamInput = Omit<CreateMatchInput, 'appearances'>;
-
-interface PlayerOption {
-  id: string;
-  name: string;
-  position: string | null;
-  overall: number | null;
-  rosterStatus: string;
-}
 
 interface AppearanceDraft {
   playerId: string;
@@ -64,7 +62,7 @@ function optionalNumber(value: unknown) {
 }
 
 function defaultDraft(
-  player: PlayerOption,
+  player: LineupPlayerOption,
   starterIds: Set<string>,
   existing?: ExistingMatch,
 ): AppearanceDraft {
@@ -126,7 +124,7 @@ export function MatchForm({
 }: {
   careerId: string;
   seasonId: string;
-  players: PlayerOption[];
+  players: LineupPlayerOption[];
   previous: {
     formationLabel: string;
     competitionName: string;
@@ -177,12 +175,17 @@ export function MatchForm({
     ),
   );
   const [serverError, setServerError] = useState<string | null>(null);
+  const lineupGroups = useMemo(() => groupLineupPlayers(players), [players]);
+  const orderedPlayers = useMemo(
+    () => flattenLineupGroups(lineupGroups),
+    [lineupGroups],
+  );
 
   const form = useForm<TeamInput>({
     defaultValues: {
       careerId,
       seasonId,
-      playedOn: existing?.playedOn ?? todayDateOnly(),
+      playedOn: formatDateInput(existing?.playedOn),
       opponentName: existing?.opponentName ?? '',
       competitionName:
         existing?.competitionName ?? previous?.competitionName ?? '',
@@ -209,7 +212,7 @@ export function MatchForm({
   }
 
   const starters = Object.values(rows).filter((row) => row.started).length;
-  const involvedPlayers = players.filter((player) =>
+  const involvedPlayers = orderedPlayers.filter((player) =>
     hasAppearanceData(rows[player.id]),
   );
 
@@ -281,10 +284,14 @@ export function MatchForm({
           </Badge>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="Date" htmlFor="playedOn" required>
-            <Input
+          <Field
+            label="In-game date"
+            htmlFor="playedOn"
+            hint="DD.MM.YYYY"
+            required
+          >
+            <DateOnlyInput
               id="playedOn"
-              type="date"
               {...form.register('playedOn', { required: true })}
             />
           </Field>
@@ -408,59 +415,139 @@ export function MatchForm({
           </div>
         </div>
 
-        <div className="grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3">
-          {players.map((player) => {
-            const row = rows[player.id];
-            const isSubstitute = row.used && !row.started;
+        <div className="space-y-4 p-3 sm:p-4">
+          {lineupGroups.map((roleGroup) => {
+            const selectedCount = roleGroup.positionGroups
+              .flatMap((positionGroup) => positionGroup.players)
+              .filter((player) => hasAppearanceData(rows[player.id])).length;
+
             return (
-              <div
-                key={player.id}
-                className="border-border bg-surface-soft flex min-w-0 items-center justify-between gap-3 rounded-lg border p-2.5"
+              <section
+                key={roleGroup.id}
+                aria-labelledby={'lineup-role-' + roleGroup.id}
+                className="border-border bg-surface overflow-hidden rounded-lg border"
               >
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold">
-                    {player.name}
-                  </span>
-                  <span className="text-subtle font-mono text-[11px]">
-                    {player.position ?? '—'} · OVR {player.overall ?? '—'}
-                  </span>
-                </span>
-                <span className="flex shrink-0 gap-1.5">
-                  <Button
-                    type="button"
-                    variant={row.started ? 'primary' : 'secondary'}
-                    size="sm"
-                    className="min-w-10 px-2"
-                    aria-label={'Mark ' + player.name + ' as a starter'}
-                    aria-pressed={row.started}
-                    onClick={() => {
-                      const nextStarted = !row.started;
-                      patchRow(player.id, {
-                        started: nextStarted,
-                        used: nextStarted,
-                      });
-                    }}
-                  >
-                    XI
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={isSubstitute ? 'primary' : 'secondary'}
-                    size="sm"
-                    className="min-w-10 px-2"
-                    aria-label={'Mark ' + player.name + ' as a used substitute'}
-                    aria-pressed={isSubstitute}
-                    onClick={() =>
-                      patchRow(player.id, {
-                        started: false,
-                        used: !isSubstitute,
-                      })
-                    }
-                  >
-                    Sub
-                  </Button>
-                </span>
-              </div>
+                <div className="border-border bg-surface-soft flex items-center justify-between gap-3 border-b px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <span className="bg-positive h-4 w-0.5" aria-hidden />
+                    <h3
+                      id={'lineup-role-' + roleGroup.id}
+                      className="text-sm font-semibold"
+                    >
+                      {roleGroup.label}
+                    </h3>
+                  </div>
+                  <p className="text-subtle text-xs">
+                    <span className="text-foreground font-medium tabular-nums">
+                      {selectedCount}
+                    </span>{' '}
+                    selected · {roleGroup.playerCount} players
+                  </p>
+                </div>
+
+                <div className="divide-border divide-y">
+                  {roleGroup.positionGroups.map((positionGroup) => (
+                    <section
+                      key={positionGroup.id}
+                      aria-labelledby={
+                        'lineup-role-' +
+                        roleGroup.id +
+                        '-position-' +
+                        positionGroup.id
+                      }
+                      className="grid lg:grid-cols-[9rem_minmax(0,1fr)]"
+                    >
+                      <div className="bg-background/35 flex items-center justify-between gap-3 px-4 py-2.5 lg:block lg:border-r lg:py-3">
+                        <h4
+                          id={
+                            'lineup-role-' +
+                            roleGroup.id +
+                            '-position-' +
+                            positionGroup.id
+                          }
+                          className="text-subtle text-[11px] font-semibold tracking-[0.08em] uppercase"
+                        >
+                          {positionGroup.label}
+                        </h4>
+                        <span className="text-muted font-mono text-[10px] lg:mt-1 lg:block">
+                          {positionGroup.players.length}{' '}
+                          {positionGroup.players.length === 1
+                            ? 'player'
+                            : 'players'}
+                        </span>
+                      </div>
+
+                      <div className="bg-surface grid gap-2 p-2 sm:grid-cols-2 xl:grid-cols-3">
+                        {positionGroup.players.map((player) => {
+                          const row = rows[player.id];
+                          const isSubstitute = row.used && !row.started;
+                          return (
+                            <div
+                              key={player.id}
+                              className="border-border bg-surface-soft flex min-w-0 items-center justify-between gap-3 rounded-md border p-2.5"
+                            >
+                              <span className="min-w-0">
+                                <span className="block truncate text-sm font-semibold">
+                                  {player.name}
+                                </span>
+                                <span className="text-subtle font-mono text-[11px]">
+                                  {player.position ?? '—'} · OVR{' '}
+                                  {player.overall ?? '—'}
+                                </span>
+                              </span>
+                              <span className="flex shrink-0 gap-1.5">
+                                <Button
+                                  type="button"
+                                  variant={
+                                    row.started ? 'primary' : 'secondary'
+                                  }
+                                  size="sm"
+                                  className="min-w-10 px-2"
+                                  aria-label={
+                                    'Mark ' + player.name + ' as a starter'
+                                  }
+                                  aria-pressed={row.started}
+                                  onClick={() => {
+                                    const nextStarted = !row.started;
+                                    patchRow(player.id, {
+                                      started: nextStarted,
+                                      used: nextStarted,
+                                    });
+                                  }}
+                                >
+                                  XI
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant={
+                                    isSubstitute ? 'primary' : 'secondary'
+                                  }
+                                  size="sm"
+                                  className="min-w-10 px-2"
+                                  aria-label={
+                                    'Mark ' +
+                                    player.name +
+                                    ' as a used substitute'
+                                  }
+                                  aria-pressed={isSubstitute}
+                                  onClick={() =>
+                                    patchRow(player.id, {
+                                      started: false,
+                                      used: !isSubstitute,
+                                    })
+                                  }
+                                >
+                                  Sub
+                                </Button>
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              </section>
             );
           })}
         </div>

@@ -6,6 +6,7 @@ import type {
   ArchivePlayerInput,
   CorrectPlayerSnapshotInput,
   CreateSquadPlayerInput,
+  DeletePlayerSnapshotInput,
   UpdatePlayerIdentityInput,
   UpdatePlayerTenureInput,
 } from '@/lib/validation';
@@ -14,6 +15,7 @@ import {
   addPlayerSnapshot,
   archivePlayer,
   createSquadPlayer,
+  deletePlayerSnapshot,
   updatePlayerIdentity,
   updatePlayerSnapshot,
   updatePlayerTenure,
@@ -63,6 +65,22 @@ export async function updatePlayerSnapshotAction(
   if (result.ok) {
     revalidatePath(`/careers/${input.careerId}/development`);
     revalidatePath(`/careers/${input.careerId}/squad/${input.playerId}`);
+  }
+  return result;
+}
+
+export async function deletePlayerSnapshotAction(
+  input: DeletePlayerSnapshotInput,
+) {
+  const result = await toActionResult(() => deletePlayerSnapshot(db, input));
+  if (result.ok) {
+    revalidatePath(`/careers/${input.careerId}/development`);
+    revalidatePath(`/careers/${input.careerId}/squad`);
+    revalidatePath(`/careers/${input.careerId}/squad/${input.playerId}`);
+    revalidatePath(`/careers/${input.careerId}/overview`);
+    revalidatePath(`/careers/${input.careerId}/analytics`);
+    revalidatePath(`/careers/${input.careerId}/recruitment`);
+    revalidatePath(`/careers/${input.careerId}/transfers`);
   }
   return result;
 }

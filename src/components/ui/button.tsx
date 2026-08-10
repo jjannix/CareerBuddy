@@ -19,16 +19,16 @@ export function buttonClasses({
   className?: string;
 } = {}) {
   return cn(
-    'pressable inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-semibold outline-none disabled:pointer-events-none disabled:opacity-45',
+    'pressable inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-semibold outline-none disabled:pointer-events-none disabled:opacity-60',
     'focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     variant === 'primary' &&
-      'border border-positive/60 bg-positive text-[#0a1208]',
+      'border border-positive bg-positive text-[#0a1208] hover:brightness-110',
     variant === 'secondary' &&
-      'border border-border-strong bg-surface-soft text-foreground',
+      'border border-border-strong bg-surface-soft text-foreground hover:bg-surface-raised',
     variant === 'ghost' &&
-      'border border-transparent bg-transparent text-muted',
+      'border border-transparent bg-transparent text-muted hover:bg-surface-soft hover:text-foreground',
     variant === 'danger' &&
-      'border border-danger/45 bg-danger-soft text-danger',
+      'border border-danger bg-danger-soft text-danger hover:bg-danger/15',
     size === 'sm' && 'h-8 px-3 text-xs',
     size === 'md' && 'h-10 px-4 text-sm',
     size === 'icon' && 'size-9 p-0',

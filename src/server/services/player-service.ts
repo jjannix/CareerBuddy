@@ -6,12 +6,14 @@ import {
   archivePlayerSchema,
   correctPlayerSnapshotSchema,
   createSquadPlayerSchema,
+  deletePlayerSnapshotSchema,
   updatePlayerIdentitySchema,
   updatePlayerTenureSchema,
   type AddPlayerSnapshotInput,
   type ArchivePlayerInput,
   type CorrectPlayerSnapshotInput,
   type CreateSquadPlayerInput,
+  type DeletePlayerSnapshotInput,
   type UpdatePlayerIdentityInput,
   type UpdatePlayerTenureInput,
 } from '@/lib/validation';
@@ -381,6 +383,28 @@ export async function updatePlayerSnapshot(
         eq(playerSnapshots.careerId, value.careerId),
         eq(playerSnapshots.id, value.snapshotId),
         eq(playerSnapshots.playerId, value.playerId),
+      ),
+    );
+  if (result.changes === 0) throw new NotFoundError('Player snapshot');
+  return {
+    careerId: value.careerId,
+    playerId: value.playerId,
+    snapshotId: value.snapshotId,
+  };
+}
+
+export async function deletePlayerSnapshot(
+  database: DatabaseClient,
+  input: DeletePlayerSnapshotInput,
+) {
+  const value = deletePlayerSnapshotSchema.parse(input);
+  const result = await database
+    .delete(playerSnapshots)
+    .where(
+      and(
+        eq(playerSnapshots.careerId, value.careerId),
+        eq(playerSnapshots.playerId, value.playerId),
+        eq(playerSnapshots.id, value.snapshotId),
       ),
     );
   if (result.changes === 0) throw new NotFoundError('Player snapshot');

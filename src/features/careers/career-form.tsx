@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { DateOnlyInput } from '@/components/ui/date-only-input';
 import { Field, FormError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -162,10 +163,10 @@ export function CareerForm() {
               />
             </Field>
             <Field label="Starts on" htmlFor="startsOn" hint="Optional">
-              <Input id="startsOn" type="date" {...form.register('startsOn')} />
+              <DateOnlyInput id="startsOn" {...form.register('startsOn')} />
             </Field>
             <Field label="Ends on" htmlFor="endsOn" hint="Optional">
-              <Input id="endsOn" type="date" {...form.register('endsOn')} />
+              <DateOnlyInput id="endsOn" {...form.register('endsOn')} />
             </Field>
             <Field
               label="Transfer budget"

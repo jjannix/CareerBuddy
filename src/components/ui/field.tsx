@@ -42,7 +42,7 @@ export function FormError({ message }: { message?: string | null }) {
   return (
     <div
       role="alert"
-      className="border-danger/35 bg-danger-soft text-danger rounded-lg border px-3 py-2 text-sm"
+      className="border-danger/60 bg-danger-soft text-danger rounded-lg border px-3 py-2 text-sm"
     >
       {message}
     </div>

@@ -8,6 +8,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { DateOnlyInput } from '@/components/ui/date-only-input';
 import { Field, FormError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -214,9 +215,8 @@ export function SquadPlayerForm({
             required
             error={form.formState.errors.snapshot?.recordedOn?.message}
           >
-            <Input
+            <DateOnlyInput
               id="recordedOn"
-              type="date"
               {...form.register('snapshot.recordedOn')}
             />
           </Field>
@@ -368,11 +368,7 @@ export function SquadPlayerForm({
               </h3>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Field label="Joined on" htmlFor="joinedOn" hint="Optional">
-                  <Input
-                    id="joinedOn"
-                    type="date"
-                    {...form.register('joinedOn')}
-                  />
+                  <DateOnlyInput id="joinedOn" {...form.register('joinedOn')} />
                 </Field>
                 <Field label="Acquisition" htmlFor="acquisitionType">
                   <Select
@@ -411,16 +407,14 @@ export function SquadPlayerForm({
                   />
                 </Field>
                 <Field label="Contract starts" htmlFor="contractStarts">
-                  <Input
+                  <DateOnlyInput
                     id="contractStarts"
-                    type="date"
                     {...form.register('contract.startsOn')}
                   />
                 </Field>
                 <Field label="Contract expires" htmlFor="contractExpires">
-                  <Input
+                  <DateOnlyInput
                     id="contractExpires"
-                    type="date"
                     {...form.register('contract.expiresOn')}
                   />
                 </Field>
