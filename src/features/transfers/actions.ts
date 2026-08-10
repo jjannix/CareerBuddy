@@ -5,7 +5,7 @@ import type {
   CreateTransferInput,
   UpdateTransferInput,
 } from '@/lib/validation';
-import { db } from '@/server/db/client';
+import { getDb } from '@/server/db/client';
 import {
   createTransfer,
   updateTransfer,
@@ -13,7 +13,7 @@ import {
 import { toActionResult } from '@/server/services/result';
 
 export async function createTransferAction(input: CreateTransferInput) {
-  const result = await toActionResult(() => createTransfer(db, input));
+  const result = await toActionResult(() => createTransfer(getDb(), input));
   if (result.ok) {
     revalidatePath(`/careers/${input.careerId}/transfers`);
     revalidatePath(`/careers/${input.careerId}/squad`);
@@ -23,7 +23,7 @@ export async function createTransferAction(input: CreateTransferInput) {
 }
 
 export async function updateTransferAction(input: UpdateTransferInput) {
-  const result = await toActionResult(() => updateTransfer(db, input));
+  const result = await toActionResult(() => updateTransfer(getDb(), input));
   if (result.ok) {
     revalidatePath(`/careers/${input.careerId}/transfers`);
     revalidatePath(`/careers/${input.careerId}/overview`);

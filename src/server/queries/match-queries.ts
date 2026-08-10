@@ -1,6 +1,6 @@
 import { and, asc, desc, eq } from 'drizzle-orm';
 import { NotFoundError } from '@/domain/errors/domain-error';
-import { db } from '@/server/db/client';
+import { getDb } from '@/server/db/client';
 import {
   clubs,
   competitions,
@@ -37,6 +37,7 @@ const matchSelection = {
 };
 
 export async function listMatches(careerId: string, seasonId: string) {
+  const db = getDb();
   return db
     .select(matchSelection)
     .from(matches)
@@ -55,6 +56,7 @@ export async function listMatches(careerId: string, seasonId: string) {
 }
 
 export async function getMatchDetail(careerId: string, matchId: string) {
+  const db = getDb();
   const [match] = await db
     .select(matchSelection)
     .from(matches)
@@ -104,6 +106,7 @@ export async function getPreviousMatchTemplate(
   careerId: string,
   seasonId: string,
 ) {
+  const db = getDb();
   const [previous] = await db
     .select({
       id: matches.id,
@@ -144,6 +147,7 @@ export async function getPreviousMatchTemplate(
 }
 
 export async function getMatchEntryOptions(careerId: string) {
+  const db = getDb();
   const [clubOptions, competitionOptions, formationOptions] = await Promise.all(
     [
       db

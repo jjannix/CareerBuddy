@@ -1,6 +1,7 @@
 import { Settings2 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { initialsFromName } from '@/lib/normalization';
 import { Brand } from './brand';
 import { ContextSwitchers } from './context-switchers';
 import { DesktopNav, MobileBottomNav } from './career-nav';
@@ -15,15 +16,6 @@ interface SeasonOption {
   id: string;
   label: string;
   status: 'CURRENT' | 'COMPLETED';
-}
-
-function clubInitials(name: string) {
-  return name
-    .split(/s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase())
-    .join('');
 }
 
 export function AppShell({
@@ -51,7 +43,7 @@ export function AppShell({
           <span className="bg-border h-8 w-px" aria-hidden />
           <div className="flex min-w-0 items-center gap-3">
             <span className="border-positive/35 bg-positive-soft text-positive grid size-9 shrink-0 place-items-center rounded-md border font-mono text-[11px] font-bold">
-              {clubInitials(career.managedClubName)}
+              {initialsFromName(career.managedClubName)}
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold tracking-[-0.02em]">
@@ -95,7 +87,7 @@ export function AppShell({
           <Brand compact />
           <span className="bg-border h-7 w-px" aria-hidden />
           <span className="border-positive/35 bg-positive-soft text-positive grid size-8 shrink-0 place-items-center rounded-md border font-mono text-[10px] font-bold">
-            {clubInitials(career.managedClubName)}
+            {initialsFromName(career.managedClubName)}
           </span>
           <span className="min-w-0">
             <span className="block truncate text-xs font-semibold">

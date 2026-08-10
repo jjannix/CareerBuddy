@@ -1,0 +1,2479 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "85f87b6f-d61b-4b45-9f6c-762bcd23dd9e",
+  "prevId": "fb72b444-4d25-4749-8a84-b4f01e460f6e",
+  "tables": {
+    "careers": {
+      "name": "careers",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "manager_name": {
+          "name": "manager_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "currency_code": {
+          "name": "currency_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "careers_currency_code_check": {
+          "name": "careers_currency_code_check",
+          "value": "length(\"careers\".\"currency_code\") = 3"
+        }
+      }
+    },
+    "club_tenures": {
+      "name": "club_tenures",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "joined_on": {
+          "name": "joined_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "left_on": {
+          "name": "left_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "joined_season_id": {
+          "name": "joined_season_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "left_season_id": {
+          "name": "left_season_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "previous_club_id": {
+          "name": "previous_club_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "acquisition_type": {
+          "name": "acquisition_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'EXISTING'"
+        },
+        "acquisition_fee": {
+          "name": "acquisition_fee",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "squad_role": {
+          "name": "squad_role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "roster_status": {
+          "name": "roster_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "club_tenures_career_id_id_uq": {
+          "name": "club_tenures_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "club_tenures_open_idx": {
+          "name": "club_tenures_open_idx",
+          "columns": [
+            "career_id",
+            "club_id",
+            "left_on"
+          ],
+          "isUnique": false
+        },
+        "club_tenures_player_history_idx": {
+          "name": "club_tenures_player_history_idx",
+          "columns": [
+            "career_id",
+            "player_id",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "club_tenures_career_id_careers_id_fk": {
+          "name": "club_tenures_career_id_careers_id_fk",
+          "tableFrom": "club_tenures",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "club_tenures_player_fk": {
+          "name": "club_tenures_player_fk",
+          "tableFrom": "club_tenures",
+          "tableTo": "players",
+          "columnsFrom": [
+            "career_id",
+            "player_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "club_tenures_club_fk": {
+          "name": "club_tenures_club_fk",
+          "tableFrom": "club_tenures",
+          "tableTo": "clubs",
+          "columnsFrom": [
+            "career_id",
+            "club_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "club_tenures_joined_season_fk": {
+          "name": "club_tenures_joined_season_fk",
+          "tableFrom": "club_tenures",
+          "tableTo": "seasons",
+          "columnsFrom": [
+            "career_id",
+            "joined_season_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "club_tenures_left_season_fk": {
+          "name": "club_tenures_left_season_fk",
+          "tableFrom": "club_tenures",
+          "tableTo": "seasons",
+          "columnsFrom": [
+            "career_id",
+            "left_season_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "club_tenures_previous_club_fk": {
+          "name": "club_tenures_previous_club_fk",
+          "tableFrom": "club_tenures",
+          "tableTo": "clubs",
+          "columnsFrom": [
+            "career_id",
+            "previous_club_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "club_tenures_fee_check": {
+          "name": "club_tenures_fee_check",
+          "value": "\"club_tenures\".\"acquisition_fee\" >= 0"
+        }
+      }
+    },
+    "clubs": {
+      "name": "clubs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "normalized_name": {
+          "name": "normalized_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_managed": {
+          "name": "is_managed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "clubs_career_id_id_uq": {
+          "name": "clubs_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "clubs_career_name_uq": {
+          "name": "clubs_career_name_uq",
+          "columns": [
+            "career_id",
+            "normalized_name"
+          ],
+          "isUnique": true
+        },
+        "clubs_one_managed_per_career_uq": {
+          "name": "clubs_one_managed_per_career_uq",
+          "columns": [
+            "career_id"
+          ],
+          "isUnique": true,
+          "where": "\"clubs\".\"is_managed\" = 1"
+        }
+      },
+      "foreignKeys": {
+        "clubs_career_id_careers_id_fk": {
+          "name": "clubs_career_id_careers_id_fk",
+          "tableFrom": "clubs",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "competitions": {
+      "name": "competitions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "normalized_name": {
+          "name": "normalized_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'LEAGUE'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "competitions_career_id_id_uq": {
+          "name": "competitions_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "competitions_career_name_uq": {
+          "name": "competitions_career_name_uq",
+          "columns": [
+            "career_id",
+            "normalized_name"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "competitions_career_id_careers_id_fk": {
+          "name": "competitions_career_id_careers_id_fk",
+          "tableFrom": "competitions",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "formations": {
+      "name": "formations",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "normalized_label": {
+          "name": "normalized_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "formations_career_id_id_uq": {
+          "name": "formations_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "formations_career_label_uq": {
+          "name": "formations_career_label_uq",
+          "columns": [
+            "career_id",
+            "normalized_label"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "formations_career_id_careers_id_fk": {
+          "name": "formations_career_id_careers_id_fk",
+          "tableFrom": "formations",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "match_appearances": {
+      "name": "match_appearances",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "match_id": {
+          "name": "match_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "started": {
+          "name": "started",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "minutes": {
+          "name": "minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "position_code": {
+          "name": "position_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "rating": {
+          "name": "rating",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "goals": {
+          "name": "goals",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "assists": {
+          "name": "assists",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "yellow_cards": {
+          "name": "yellow_cards",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "red_cards": {
+          "name": "red_cards",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "clean_sheet": {
+          "name": "clean_sheet",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "injury_note": {
+          "name": "injury_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "match_appearances_career_id_id_uq": {
+          "name": "match_appearances_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "match_appearances_match_player_uq": {
+          "name": "match_appearances_match_player_uq",
+          "columns": [
+            "match_id",
+            "player_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "match_appearances_career_id_careers_id_fk": {
+          "name": "match_appearances_career_id_careers_id_fk",
+          "tableFrom": "match_appearances",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "match_appearances_match_fk": {
+          "name": "match_appearances_match_fk",
+          "tableFrom": "match_appearances",
+          "tableTo": "matches",
+          "columnsFrom": [
+            "career_id",
+            "match_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "match_appearances_player_fk": {
+          "name": "match_appearances_player_fk",
+          "tableFrom": "match_appearances",
+          "tableTo": "players",
+          "columnsFrom": [
+            "career_id",
+            "player_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "match_appearances_numbers_check": {
+          "name": "match_appearances_numbers_check",
+          "value": "(\"match_appearances\".\"minutes\" IS NULL OR \"match_appearances\".\"minutes\" >= 0)\n        AND (\"match_appearances\".\"rating\" IS NULL OR \"match_appearances\".\"rating\" BETWEEN 0 AND 10)\n        AND \"match_appearances\".\"goals\" >= 0\n        AND \"match_appearances\".\"assists\" >= 0\n        AND \"match_appearances\".\"yellow_cards\" >= 0\n        AND \"match_appearances\".\"red_cards\" >= 0"
+        }
+      }
+    },
+    "matches": {
+      "name": "matches",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "season_id": {
+          "name": "season_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "season_competition_id": {
+          "name": "season_competition_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "opponent_club_id": {
+          "name": "opponent_club_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "played_on": {
+          "name": "played_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "venue": {
+          "name": "venue",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "goals_for": {
+          "name": "goals_for",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "goals_against": {
+          "name": "goals_against",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "formation_id": {
+          "name": "formation_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "possession": {
+          "name": "possession",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "shots": {
+          "name": "shots",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "chances": {
+          "name": "chances",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expected_goals": {
+          "name": "expected_goals",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "entry_source": {
+          "name": "entry_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'MANUAL'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "matches_career_id_id_uq": {
+          "name": "matches_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "matches_season_date_idx": {
+          "name": "matches_season_date_idx",
+          "columns": [
+            "season_id",
+            "played_on"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "matches_career_id_careers_id_fk": {
+          "name": "matches_career_id_careers_id_fk",
+          "tableFrom": "matches",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "matches_season_fk": {
+          "name": "matches_season_fk",
+          "tableFrom": "matches",
+          "tableTo": "seasons",
+          "columnsFrom": [
+            "career_id",
+            "season_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "matches_season_competition_fk": {
+          "name": "matches_season_competition_fk",
+          "tableFrom": "matches",
+          "tableTo": "season_competitions",
+          "columnsFrom": [
+            "career_id",
+            "season_competition_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "matches_opponent_fk": {
+          "name": "matches_opponent_fk",
+          "tableFrom": "matches",
+          "tableTo": "clubs",
+          "columnsFrom": [
+            "career_id",
+            "opponent_club_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "matches_formation_fk": {
+          "name": "matches_formation_fk",
+          "tableFrom": "matches",
+          "tableTo": "formations",
+          "columnsFrom": [
+            "career_id",
+            "formation_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "matches_score_check": {
+          "name": "matches_score_check",
+          "value": "\"matches\".\"goals_for\" >= 0 AND \"matches\".\"goals_against\" >= 0"
+        },
+        "matches_possession_check": {
+          "name": "matches_possession_check",
+          "value": "\"matches\".\"possession\" IS NULL OR \"matches\".\"possession\" BETWEEN 0 AND 100"
+        },
+        "matches_metrics_check": {
+          "name": "matches_metrics_check",
+          "value": "(\"matches\".\"shots\" IS NULL OR \"matches\".\"shots\" >= 0)\n        AND (\"matches\".\"chances\" IS NULL OR \"matches\".\"chances\" >= 0)\n        AND (\"matches\".\"expected_goals\" IS NULL OR \"matches\".\"expected_goals\" >= 0)"
+        }
+      }
+    },
+    "player_contracts": {
+      "name": "player_contracts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenure_id": {
+          "name": "tenure_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "starts_on": {
+          "name": "starts_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expires_on": {
+          "name": "expires_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expiry_precision": {
+          "name": "expiry_precision",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'UNKNOWN'"
+        },
+        "weekly_wage": {
+          "name": "weekly_wage",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'ACTIVE'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "player_contracts_career_id_id_uq": {
+          "name": "player_contracts_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "player_contracts_player_history_idx": {
+          "name": "player_contracts_player_history_idx",
+          "columns": [
+            "career_id",
+            "player_id",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "player_contracts_career_id_careers_id_fk": {
+          "name": "player_contracts_career_id_careers_id_fk",
+          "tableFrom": "player_contracts",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "player_contracts_player_fk": {
+          "name": "player_contracts_player_fk",
+          "tableFrom": "player_contracts",
+          "tableTo": "players",
+          "columnsFrom": [
+            "career_id",
+            "player_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "player_contracts_tenure_fk": {
+          "name": "player_contracts_tenure_fk",
+          "tableFrom": "player_contracts",
+          "tableTo": "club_tenures",
+          "columnsFrom": [
+            "career_id",
+            "tenure_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "player_contracts_wage_check": {
+          "name": "player_contracts_wage_check",
+          "value": "\"player_contracts\".\"weekly_wage\" IS NULL OR \"player_contracts\".\"weekly_wage\" >= 0"
+        }
+      }
+    },
+    "player_positions": {
+      "name": "player_positions",
+      "columns": {
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position_code": {
+          "name": "position_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "player_positions_player_order_uq": {
+          "name": "player_positions_player_order_uq",
+          "columns": [
+            "player_id",
+            "sort_order"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "player_positions_career_id_careers_id_fk": {
+          "name": "player_positions_career_id_careers_id_fk",
+          "tableFrom": "player_positions",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "player_positions_player_fk": {
+          "name": "player_positions_player_fk",
+          "tableFrom": "player_positions",
+          "tableTo": "players",
+          "columnsFrom": [
+            "career_id",
+            "player_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "player_positions_pk": {
+          "columns": [
+            "player_id",
+            "position_code"
+          ],
+          "name": "player_positions_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "player_positions_order_check": {
+          "name": "player_positions_order_check",
+          "value": "\"player_positions\".\"sort_order\" >= 0"
+        }
+      }
+    },
+    "player_snapshots": {
+      "name": "player_snapshots",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "season_id": {
+          "name": "season_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded_on": {
+          "name": "recorded_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "overall": {
+          "name": "overall",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pace": {
+          "name": "pace",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "shooting": {
+          "name": "shooting",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "passing": {
+          "name": "passing",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "dribbling": {
+          "name": "dribbling",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "defending": {
+          "name": "defending",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "physical": {
+          "name": "physical",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "goalkeeper_diving": {
+          "name": "goalkeeper_diving",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "goalkeeper_handling": {
+          "name": "goalkeeper_handling",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "goalkeeper_kicking": {
+          "name": "goalkeeper_kicking",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "goalkeeper_reflexes": {
+          "name": "goalkeeper_reflexes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "goalkeeper_speed": {
+          "name": "goalkeeper_speed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "goalkeeper_positioning": {
+          "name": "goalkeeper_positioning",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "recorded_age": {
+          "name": "recorded_age",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "market_value": {
+          "name": "market_value",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "entry_source": {
+          "name": "entry_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'MANUAL'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "player_snapshots_career_id_id_uq": {
+          "name": "player_snapshots_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "player_snapshots_latest_idx": {
+          "name": "player_snapshots_latest_idx",
+          "columns": [
+            "player_id",
+            "recorded_on",
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "player_snapshots_season_date_idx": {
+          "name": "player_snapshots_season_date_idx",
+          "columns": [
+            "career_id",
+            "season_id",
+            "recorded_on"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "player_snapshots_career_id_careers_id_fk": {
+          "name": "player_snapshots_career_id_careers_id_fk",
+          "tableFrom": "player_snapshots",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "player_snapshots_player_fk": {
+          "name": "player_snapshots_player_fk",
+          "tableFrom": "player_snapshots",
+          "tableTo": "players",
+          "columnsFrom": [
+            "career_id",
+            "player_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "player_snapshots_season_fk": {
+          "name": "player_snapshots_season_fk",
+          "tableFrom": "player_snapshots",
+          "tableTo": "seasons",
+          "columnsFrom": [
+            "career_id",
+            "season_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "player_snapshots_overall_check": {
+          "name": "player_snapshots_overall_check",
+          "value": "\"player_snapshots\".\"overall\" BETWEEN 1 AND 99"
+        },
+        "player_snapshots_attributes_check": {
+          "name": "player_snapshots_attributes_check",
+          "value": "(\"player_snapshots\".\"pace\" IS NULL OR \"player_snapshots\".\"pace\" BETWEEN 1 AND 99)\n        AND (\"player_snapshots\".\"shooting\" IS NULL OR \"player_snapshots\".\"shooting\" BETWEEN 1 AND 99)\n        AND (\"player_snapshots\".\"passing\" IS NULL OR \"player_snapshots\".\"passing\" BETWEEN 1 AND 99)\n        AND (\"player_snapshots\".\"dribbling\" IS NULL OR \"player_snapshots\".\"dribbling\" BETWEEN 1 AND 99)\n        AND (\"player_snapshots\".\"defending\" IS NULL OR \"player_snapshots\".\"defending\" BETWEEN 1 AND 99)\n        AND (\"player_snapshots\".\"physical\" IS NULL OR \"player_snapshots\".\"physical\" BETWEEN 1 AND 99)\n        AND (\"player_snapshots\".\"goalkeeper_diving\" IS NULL OR \"player_snapshots\".\"goalkeeper_diving\" BETWEEN 1 AND 99)\n        AND (\"player_snapshots\".\"goalkeeper_handling\" IS NULL OR \"player_snapshots\".\"goalkeeper_handling\" BETWEEN 1 AND 99)\n        AND (\"player_snapshots\".\"goalkeeper_kicking\" IS NULL OR \"player_snapshots\".\"goalkeeper_kicking\" BETWEEN 1 AND 99)\n        AND (\"player_snapshots\".\"goalkeeper_reflexes\" IS NULL OR \"player_snapshots\".\"goalkeeper_reflexes\" BETWEEN 1 AND 99)\n        AND (\"player_snapshots\".\"goalkeeper_speed\" IS NULL OR \"player_snapshots\".\"goalkeeper_speed\" BETWEEN 1 AND 99)\n        AND (\"player_snapshots\".\"goalkeeper_positioning\" IS NULL OR \"player_snapshots\".\"goalkeeper_positioning\" BETWEEN 1 AND 99)"
+        },
+        "player_snapshots_age_check": {
+          "name": "player_snapshots_age_check",
+          "value": "\"player_snapshots\".\"recorded_age\" IS NULL OR \"player_snapshots\".\"recorded_age\" >= 0"
+        },
+        "player_snapshots_value_check": {
+          "name": "player_snapshots_value_check",
+          "value": "\"player_snapshots\".\"market_value\" IS NULL OR \"player_snapshots\".\"market_value\" >= 0"
+        }
+      }
+    },
+    "players": {
+      "name": "players",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nationality": {
+          "name": "nationality",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "preferred_foot": {
+          "name": "preferred_foot",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "players_career_id_id_uq": {
+          "name": "players_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "players_career_name_idx": {
+          "name": "players_career_name_idx",
+          "columns": [
+            "career_id",
+            "name"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "players_career_id_careers_id_fk": {
+          "name": "players_career_id_careers_id_fk",
+          "tableFrom": "players",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "recruitment_targets": {
+      "name": "recruitment_targets",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "current_club_id": {
+          "name": "current_club_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "priority": {
+          "name": "priority",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'MEDIUM'"
+        },
+        "scouting_status": {
+          "name": "scouting_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'WATCHING'"
+        },
+        "target_season_id": {
+          "name": "target_season_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "estimated_fee_low": {
+          "name": "estimated_fee_low",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "estimated_fee_high": {
+          "name": "estimated_fee_high",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "estimated_weekly_wage": {
+          "name": "estimated_weekly_wage",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "contract_expires_on": {
+          "name": "contract_expires_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "contract_expiry_precision": {
+          "name": "contract_expiry_precision",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'UNKNOWN'"
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "signed_transfer_id": {
+          "name": "signed_transfer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "recruitment_targets_career_id_id_uq": {
+          "name": "recruitment_targets_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "recruitment_targets_player_uq": {
+          "name": "recruitment_targets_player_uq",
+          "columns": [
+            "career_id",
+            "player_id"
+          ],
+          "isUnique": true
+        },
+        "recruitment_targets_board_idx": {
+          "name": "recruitment_targets_board_idx",
+          "columns": [
+            "career_id",
+            "updated_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "recruitment_targets_career_id_careers_id_fk": {
+          "name": "recruitment_targets_career_id_careers_id_fk",
+          "tableFrom": "recruitment_targets",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "recruitment_targets_player_fk": {
+          "name": "recruitment_targets_player_fk",
+          "tableFrom": "recruitment_targets",
+          "tableTo": "players",
+          "columnsFrom": [
+            "career_id",
+            "player_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "recruitment_targets_current_club_fk": {
+          "name": "recruitment_targets_current_club_fk",
+          "tableFrom": "recruitment_targets",
+          "tableTo": "clubs",
+          "columnsFrom": [
+            "career_id",
+            "current_club_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "recruitment_targets_target_season_fk": {
+          "name": "recruitment_targets_target_season_fk",
+          "tableFrom": "recruitment_targets",
+          "tableTo": "seasons",
+          "columnsFrom": [
+            "career_id",
+            "target_season_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "recruitment_targets_signed_transfer_fk": {
+          "name": "recruitment_targets_signed_transfer_fk",
+          "tableFrom": "recruitment_targets",
+          "tableTo": "transfers",
+          "columnsFrom": [
+            "career_id",
+            "signed_transfer_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "recruitment_targets_money_check": {
+          "name": "recruitment_targets_money_check",
+          "value": "(\"recruitment_targets\".\"estimated_fee_low\" IS NULL OR \"recruitment_targets\".\"estimated_fee_low\" >= 0)\n        AND (\"recruitment_targets\".\"estimated_fee_high\" IS NULL OR \"recruitment_targets\".\"estimated_fee_high\" >= 0)\n        AND (\"recruitment_targets\".\"estimated_weekly_wage\" IS NULL OR \"recruitment_targets\".\"estimated_weekly_wage\" >= 0)\n        AND (\"recruitment_targets\".\"estimated_fee_low\" IS NULL OR \"recruitment_targets\".\"estimated_fee_high\" IS NULL OR \"recruitment_targets\".\"estimated_fee_high\" >= \"recruitment_targets\".\"estimated_fee_low\")"
+        }
+      }
+    },
+    "season_competitions": {
+      "name": "season_competitions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "season_id": {
+          "name": "season_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "competition_id": {
+          "name": "competition_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "season_competitions_career_id_id_uq": {
+          "name": "season_competitions_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "season_competitions_season_competition_uq": {
+          "name": "season_competitions_season_competition_uq",
+          "columns": [
+            "season_id",
+            "competition_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "season_competitions_career_id_careers_id_fk": {
+          "name": "season_competitions_career_id_careers_id_fk",
+          "tableFrom": "season_competitions",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "season_competitions_season_fk": {
+          "name": "season_competitions_season_fk",
+          "tableFrom": "season_competitions",
+          "tableTo": "seasons",
+          "columnsFrom": [
+            "career_id",
+            "season_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "season_competitions_competition_fk": {
+          "name": "season_competitions_competition_fk",
+          "tableFrom": "season_competitions",
+          "tableTo": "competitions",
+          "columnsFrom": [
+            "career_id",
+            "competition_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "seasons": {
+      "name": "seasons",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "start_year": {
+          "name": "start_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "end_year": {
+          "name": "end_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "starts_on": {
+          "name": "starts_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ends_on": {
+          "name": "ends_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "opening_transfer_budget": {
+          "name": "opening_transfer_budget",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "current_transfer_budget": {
+          "name": "current_transfer_budget",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "seasons_career_id_id_uq": {
+          "name": "seasons_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "seasons_career_label_uq": {
+          "name": "seasons_career_label_uq",
+          "columns": [
+            "career_id",
+            "label"
+          ],
+          "isUnique": true
+        },
+        "seasons_one_current_per_career_uq": {
+          "name": "seasons_one_current_per_career_uq",
+          "columns": [
+            "career_id"
+          ],
+          "isUnique": true,
+          "where": "\"seasons\".\"status\" = 'CURRENT'"
+        }
+      },
+      "foreignKeys": {
+        "seasons_career_id_careers_id_fk": {
+          "name": "seasons_career_id_careers_id_fk",
+          "tableFrom": "seasons",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "seasons_years_check": {
+          "name": "seasons_years_check",
+          "value": "\"seasons\".\"end_year\" >= \"seasons\".\"start_year\""
+        },
+        "seasons_budget_check": {
+          "name": "seasons_budget_check",
+          "value": "\"seasons\".\"opening_transfer_budget\" >= 0 AND \"seasons\".\"current_transfer_budget\" >= 0"
+        }
+      }
+    },
+    "transfer_installments": {
+      "name": "transfer_installments",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "transfer_id": {
+          "name": "transfer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "due_on": {
+          "name": "due_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "due_season_id": {
+          "name": "due_season_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "paid": {
+          "name": "paid",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "transfer_installments_career_id_id_uq": {
+          "name": "transfer_installments_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "transfer_installments_transfer_due_idx": {
+          "name": "transfer_installments_transfer_due_idx",
+          "columns": [
+            "transfer_id",
+            "due_on"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "transfer_installments_career_id_careers_id_fk": {
+          "name": "transfer_installments_career_id_careers_id_fk",
+          "tableFrom": "transfer_installments",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "transfer_installments_transfer_fk": {
+          "name": "transfer_installments_transfer_fk",
+          "tableFrom": "transfer_installments",
+          "tableTo": "transfers",
+          "columnsFrom": [
+            "career_id",
+            "transfer_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "transfer_installments_due_season_fk": {
+          "name": "transfer_installments_due_season_fk",
+          "tableFrom": "transfer_installments",
+          "tableTo": "seasons",
+          "columnsFrom": [
+            "career_id",
+            "due_season_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "transfer_installments_amount_check": {
+          "name": "transfer_installments_amount_check",
+          "value": "\"transfer_installments\".\"amount\" >= 0"
+        }
+      }
+    },
+    "transfers": {
+      "name": "transfers",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "career_id": {
+          "name": "career_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "season_id": {
+          "name": "season_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "transferred_on": {
+          "name": "transferred_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "direction": {
+          "name": "direction",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "counterparty_club_id": {
+          "name": "counterparty_club_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "fee": {
+          "name": "fee",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "add_ons": {
+          "name": "add_ons",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "entry_source": {
+          "name": "entry_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'MANUAL'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "transfers_career_id_id_uq": {
+          "name": "transfers_career_id_id_uq",
+          "columns": [
+            "career_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "transfers_season_date_idx": {
+          "name": "transfers_season_date_idx",
+          "columns": [
+            "season_id",
+            "transferred_on"
+          ],
+          "isUnique": false
+        },
+        "transfers_player_date_idx": {
+          "name": "transfers_player_date_idx",
+          "columns": [
+            "career_id",
+            "player_id",
+            "transferred_on"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "transfers_career_id_careers_id_fk": {
+          "name": "transfers_career_id_careers_id_fk",
+          "tableFrom": "transfers",
+          "tableTo": "careers",
+          "columnsFrom": [
+            "career_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "transfers_player_fk": {
+          "name": "transfers_player_fk",
+          "tableFrom": "transfers",
+          "tableTo": "players",
+          "columnsFrom": [
+            "career_id",
+            "player_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "transfers_season_fk": {
+          "name": "transfers_season_fk",
+          "tableFrom": "transfers",
+          "tableTo": "seasons",
+          "columnsFrom": [
+            "career_id",
+            "season_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "transfers_counterparty_fk": {
+          "name": "transfers_counterparty_fk",
+          "tableFrom": "transfers",
+          "tableTo": "clubs",
+          "columnsFrom": [
+            "career_id",
+            "counterparty_club_id"
+          ],
+          "columnsTo": [
+            "career_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "transfers_money_check": {
+          "name": "transfers_money_check",
+          "value": "\"transfers\".\"fee\" >= 0 AND \"transfers\".\"add_ons\" >= 0"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

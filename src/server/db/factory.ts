@@ -19,10 +19,13 @@ export function createDatabase(databasePath?: string) {
     fs.mkdirSync(path.dirname(resolvedPath), { recursive: true });
   }
 
-  const sqlite = new Database(resolvedPath);
+  // Apply the busy timeout when SQLite opens the connection. Setting it after
+  // journal_mode can leave concurrent Next.js workers racing without a busy
+  // handler during startup.
+  const sqlite = new Database(resolvedPath, { timeout: 5_000 });
   sqlite.pragma('foreign_keys = ON');
-  sqlite.pragma('journal_mode = WAL');
   sqlite.pragma('busy_timeout = 5000');
+  sqlite.pragma('journal_mode = WAL');
 
   return {
     sqlite,

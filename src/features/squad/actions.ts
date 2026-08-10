@@ -10,7 +10,7 @@ import type {
   UpdatePlayerIdentityInput,
   UpdatePlayerTenureInput,
 } from '@/lib/validation';
-import { db } from '@/server/db/client';
+import { getDb } from '@/server/db/client';
 import {
   addPlayerSnapshot,
   archivePlayer,
@@ -23,7 +23,7 @@ import {
 import { toActionResult } from '@/server/services/result';
 
 export async function createSquadPlayerAction(input: CreateSquadPlayerInput) {
-  const result = await toActionResult(() => createSquadPlayer(db, input));
+  const result = await toActionResult(() => createSquadPlayer(getDb(), input));
   if (result.ok) revalidatePath(`/careers/${input.careerId}/squad`);
   return result;
 }
@@ -31,25 +31,29 @@ export async function createSquadPlayerAction(input: CreateSquadPlayerInput) {
 export async function updatePlayerIdentityAction(
   input: UpdatePlayerIdentityInput,
 ) {
-  const result = await toActionResult(() => updatePlayerIdentity(db, input));
+  const result = await toActionResult(() =>
+    updatePlayerIdentity(getDb(), input),
+  );
   if (result.ok) revalidatePath(`/careers/${input.careerId}/squad`);
   return result;
 }
 
 export async function updatePlayerTenureAction(input: UpdatePlayerTenureInput) {
-  const result = await toActionResult(() => updatePlayerTenure(db, input));
+  const result = await toActionResult(() =>
+    updatePlayerTenure(getDb(), input),
+  );
   if (result.ok) revalidatePath(`/careers/${input.careerId}/squad`);
   return result;
 }
 
 export async function archivePlayerAction(input: ArchivePlayerInput) {
-  const result = await toActionResult(() => archivePlayer(db, input));
+  const result = await toActionResult(() => archivePlayer(getDb(), input));
   if (result.ok) revalidatePath(`/careers/${input.careerId}/squad`);
   return result;
 }
 
 export async function addPlayerSnapshotAction(input: AddPlayerSnapshotInput) {
-  const result = await toActionResult(() => addPlayerSnapshot(db, input));
+  const result = await toActionResult(() => addPlayerSnapshot(getDb(), input));
   if (result.ok) {
     revalidatePath(`/careers/${input.careerId}/development`);
     revalidatePath(`/careers/${input.careerId}/squad/${input.playerId}`);
@@ -61,7 +65,9 @@ export async function addPlayerSnapshotAction(input: AddPlayerSnapshotInput) {
 export async function updatePlayerSnapshotAction(
   input: CorrectPlayerSnapshotInput,
 ) {
-  const result = await toActionResult(() => updatePlayerSnapshot(db, input));
+  const result = await toActionResult(() =>
+    updatePlayerSnapshot(getDb(), input),
+  );
   if (result.ok) {
     revalidatePath(`/careers/${input.careerId}/development`);
     revalidatePath(`/careers/${input.careerId}/squad/${input.playerId}`);
@@ -72,7 +78,9 @@ export async function updatePlayerSnapshotAction(
 export async function deletePlayerSnapshotAction(
   input: DeletePlayerSnapshotInput,
 ) {
-  const result = await toActionResult(() => deletePlayerSnapshot(db, input));
+  const result = await toActionResult(() =>
+    deletePlayerSnapshot(getDb(), input),
+  );
   if (result.ok) {
     revalidatePath(`/careers/${input.careerId}/development`);
     revalidatePath(`/careers/${input.careerId}/squad`);

@@ -265,6 +265,11 @@ export const clubTenures = sqliteTable(
       table.clubId,
       table.leftOn,
     ),
+    index('club_tenures_player_history_idx').on(
+      table.careerId,
+      table.playerId,
+      table.createdAt,
+    ),
     foreignKey({
       columns: [table.careerId, table.playerId],
       foreignColumns: [players.careerId, players.id],
@@ -323,6 +328,11 @@ export const playerContracts = sqliteTable(
       table.careerId,
       table.id,
     ),
+    index('player_contracts_player_history_idx').on(
+      table.careerId,
+      table.playerId,
+      table.createdAt,
+    ),
     foreignKey({
       columns: [table.careerId, table.playerId],
       foreignColumns: [players.careerId, players.id],
@@ -379,6 +389,11 @@ export const playerSnapshots = sqliteTable(
       table.playerId,
       table.recordedOn,
       table.createdAt,
+    ),
+    index('player_snapshots_season_date_idx').on(
+      table.careerId,
+      table.seasonId,
+      table.recordedOn,
     ),
     foreignKey({
       columns: [table.careerId, table.playerId],
@@ -565,6 +580,11 @@ export const transfers = sqliteTable(
   (table) => [
     uniqueIndex('transfers_career_id_id_uq').on(table.careerId, table.id),
     index('transfers_season_date_idx').on(table.seasonId, table.transferredOn),
+    index('transfers_player_date_idx').on(
+      table.careerId,
+      table.playerId,
+      table.transferredOn,
+    ),
     foreignKey({
       columns: [table.careerId, table.playerId],
       foreignColumns: [players.careerId, players.id],
@@ -606,6 +626,10 @@ export const transferInstallments = sqliteTable(
     uniqueIndex('transfer_installments_career_id_id_uq').on(
       table.careerId,
       table.id,
+    ),
+    index('transfer_installments_transfer_due_idx').on(
+      table.transferId,
+      table.dueOn,
     ),
     foreignKey({
       columns: [table.careerId, table.transferId],
@@ -668,6 +692,10 @@ export const recruitmentTargets = sqliteTable(
     uniqueIndex('recruitment_targets_player_uq').on(
       table.careerId,
       table.playerId,
+    ),
+    index('recruitment_targets_board_idx').on(
+      table.careerId,
+      table.updatedAt,
     ),
     foreignKey({
       columns: [table.careerId, table.playerId],

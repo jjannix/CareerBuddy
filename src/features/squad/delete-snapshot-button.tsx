@@ -35,7 +35,8 @@ export function DeleteSnapshotButton({
           playerId,
           snapshotId,
         });
-        if (result.ok) router.refresh();
+        if (!result.ok) throw new Error(result.error.message);
+        router.refresh();
       }}
     />
   );

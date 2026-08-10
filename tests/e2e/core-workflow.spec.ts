@@ -10,7 +10,12 @@ test('empty app creates a career and persists a squad player', async ({
   ).toBeVisible();
 
   await page.getByRole('link', { name: 'Create a career' }).click();
-  await page.getByLabel('Club name').fill('Playwright Athletic');
+  await page.getByRole('button', { name: 'Create career' }).click();
+  const clubName = page.getByLabel('Club name');
+  await expect(clubName).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByText('Club name is required.')).toBeVisible();
+
+  await clubName.fill('Playwright Athletic');
   await page.getByLabel('Career display name').fill('E2E Career');
   await page.getByRole('button', { name: 'Create career' }).click();
 
@@ -35,6 +40,18 @@ test('empty app creates a career and persists a squad player', async ({
   await expect(page.getByRole('link', { name: 'Test Keeper' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('link', { name: 'Test Keeper' })).toBeVisible();
+
+  await page
+    .getByRole('link', { name: 'Career and season settings' })
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Archive career' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Archive E2E Career?')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Archive career' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Start your first career' }),
+  ).toBeVisible();
 });
 
 test('core page has no horizontal overflow at a phone viewport', async ({

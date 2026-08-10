@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { db } from '@/server/db/client';
+import { getDb } from '@/server/db/client';
 import {
   archiveCareer,
   createCareer,
@@ -17,25 +17,25 @@ import type {
 } from '@/lib/validation';
 
 export async function createCareerAction(input: CreateCareerInput) {
-  const result = await toActionResult(() => createCareer(db, input));
+  const result = await toActionResult(() => createCareer(getDb(), input));
   if (result.ok) revalidatePath('/');
   return result;
 }
 
 export async function updateCareerAction(input: UpdateCareerInput) {
-  const result = await toActionResult(() => updateCareer(db, input));
+  const result = await toActionResult(() => updateCareer(getDb(), input));
   if (result.ok) revalidatePath(`/careers/${input.careerId}`, 'layout');
   return result;
 }
 
 export async function archiveCareerAction(careerId: string) {
-  const result = await toActionResult(() => archiveCareer(db, careerId));
+  const result = await toActionResult(() => archiveCareer(getDb(), careerId));
   if (result.ok) revalidatePath('/');
   return result;
 }
 
 export async function startNextSeasonAction(input: StartNextSeasonInput) {
-  const result = await toActionResult(() => startNextSeason(db, input));
+  const result = await toActionResult(() => startNextSeason(getDb(), input));
   if (result.ok) revalidatePath(`/careers/${input.careerId}`, 'layout');
   return result;
 }
@@ -47,7 +47,7 @@ export async function updateSeasonBudgetAction(input: {
 }) {
   const result = await toActionResult(() =>
     updateSeasonBudget(
-      db,
+      getDb(),
       input.careerId,
       input.seasonId,
       input.currentTransferBudget,

@@ -1,5 +1,16 @@
-import type { ReactNode } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { cn } from '@/lib/cn';
+
+type AccessibleControlProps = {
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
+  required?: boolean;
+};
 
 export function Field({
   label,
@@ -18,6 +29,28 @@ export function Field({
   className?: string;
   children: ReactNode;
 }) {
+  const hintId = htmlFor && hint ? `${htmlFor}-hint` : undefined;
+  const errorId = htmlFor && error ? `${htmlFor}-error` : undefined;
+  let control = children;
+
+  if (htmlFor && isValidElement<AccessibleControlProps>(children)) {
+    const describedBy = [
+      children.props['aria-describedby'],
+      hintId,
+      errorId,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    control = cloneElement(
+      children as ReactElement<AccessibleControlProps>,
+      {
+        'aria-describedby': describedBy || undefined,
+        'aria-invalid': error ? true : children.props['aria-invalid'],
+        required: required || children.props.required,
+      },
+    );
+  }
+
   return (
     <div className={cn('space-y-1.5', className)}>
       <div className="flex items-baseline justify-between gap-3">
@@ -25,11 +58,19 @@ export function Field({
           {label}
           {required ? <span className="text-positive ml-1">*</span> : null}
         </label>
-        {hint ? <span className="text-subtle text-[11px]">{hint}</span> : null}
+        {hint ? (
+          <span id={hintId} className="text-subtle text-[11px]">
+            {hint}
+          </span>
+        ) : null}
       </div>
-      {children}
+      {control}
       {error ? (
-        <p className="text-danger text-xs leading-5" role="alert">
+        <p
+          id={errorId}
+          className="text-danger text-xs leading-5"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}

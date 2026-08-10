@@ -12,3 +12,13 @@ export function normalizeFormation(value: string) {
     .replace(/\s*-\s*/g, '-')
     .toUpperCase();
 }
+
+export function initialsFromName(value: string, limit = 2) {
+  if (limit <= 0) return '';
+  return normalizeWhitespace(value)
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, limit)
+    .map((word) => word[0]?.toLocaleUpperCase('en'))
+    .join('');
+}

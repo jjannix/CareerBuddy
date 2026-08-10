@@ -42,8 +42,9 @@ files are ignored by Git.
 | npm run lint        | Run ESLint                                              |
 | npm run typecheck   | Run strict TypeScript checks                            |
 | npm test            | Run unit and integration tests                          |
+| npm run test:coverage | Run tests and write a local coverage report            |
 | npm run test:e2e    | Run Playwright workflows                                |
-| npm run verify      | Run lint, types, tests, and build                       |
+| npm run verify      | Run formatting, lint, types, tests, and build           |
 | npm run db:migrate  | Apply committed migrations                              |
 | npm run db:generate | Generate a migration after an intentional schema change |
 | npm run db:check    | Run SQLite integrity and foreign-key checks             |
@@ -73,6 +74,8 @@ chosen backup to the configured database path, and run npm run db:check. Keep
 the old files until the restored database is verified.
 
 Tests use temporary databases and must never point at the development database.
+Application connections are opened lazily, so tooling that only imports route
+modules (including production builds) does not create or lock the local database.
 
 ## Supply-chain posture
 

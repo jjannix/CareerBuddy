@@ -1,9 +1,10 @@
 import { and, asc, desc, eq, isNotNull, isNull } from 'drizzle-orm';
 import { NotFoundError } from '@/domain/errors/domain-error';
-import { db } from '@/server/db/client';
+import { getDb } from '@/server/db/client';
 import { careers, clubs, seasons } from '@/server/db/schema';
 
 export async function listCareers() {
+  const db = getDb();
   return db
     .select({
       id: careers.id,
@@ -29,6 +30,7 @@ export async function listCareers() {
 }
 
 export async function listArchivedCareers() {
+  const db = getDb();
   return db
     .select({
       id: careers.id,
@@ -44,6 +46,7 @@ export async function getCareerContext(
   careerId: string,
   requestedSeasonId?: string | null,
 ) {
+  const db = getDb();
   const [career] = await db
     .select({
       id: careers.id,
@@ -85,6 +88,7 @@ export async function getCareerContext(
 }
 
 export async function getSeasonOptions(careerId: string) {
+  const db = getDb();
   return db
     .select({
       id: seasons.id,

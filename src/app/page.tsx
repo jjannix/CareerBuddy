@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { ButtonLink } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
+import { initialsFromName } from '@/lib/normalization';
 import { listCareers } from '@/server/queries/career-queries';
 
 export const dynamic = 'force-dynamic';
@@ -91,12 +92,7 @@ export default async function CareerSelectorPage() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <span className="border-positive/25 bg-positive-soft text-positive grid size-11 place-items-center rounded-xl border font-mono text-sm font-semibold">
-                    {career.managedClubName
-                      .split(/\s+/)
-                      .slice(0, 2)
-                      .map((word) => word[0])
-                      .join('')
-                      .toUpperCase()}
+                    {initialsFromName(career.managedClubName)}
                   </span>
                   <Badge tone="positive">{career.currentSeasonLabel}</Badge>
                 </div>

@@ -259,10 +259,9 @@ export function ArchiveCareerButton({
       danger
       onConfirm={async () => {
         const result = await archiveCareerAction(careerId);
-        if (result.ok) {
-          router.push('/');
-          router.refresh();
-        }
+        if (!result.ok) throw new Error(result.error.message);
+        router.push('/');
+        router.refresh();
       }}
     />
   );

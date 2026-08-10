@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
-import { db } from '@/server/db/client';
+import { getDb } from '@/server/db/client';
 import {
   clubs,
   players,
@@ -11,6 +11,7 @@ import {
 } from '@/server/db/schema';
 
 export async function listTransfers(careerId: string, seasonId: string) {
+  const db = getDb();
   const rows = await db
     .select({
       transfer: transfers,
@@ -49,6 +50,7 @@ export async function listTransfers(careerId: string, seasonId: string) {
 }
 
 export async function listRecruitmentTargets(careerId: string) {
+  const db = getDb();
   const rows = await db
     .select({
       target: recruitmentTargets,
@@ -81,6 +83,12 @@ export async function listRecruitmentTargets(careerId: string) {
   ]);
 
   const latestSnapshot = new Map<string, (typeof snapshots)[number]>();
+  const positionsByPlayer = new Map<string, typeof positions>();
+  for (const position of positions) {
+    const group = positionsByPlayer.get(position.playerId) ?? [];
+    group.push(position);
+    positionsByPlayer.set(position.playerId, group);
+  }
   for (const snapshot of snapshots) {
     if (!latestSnapshot.has(snapshot.playerId)) {
       latestSnapshot.set(snapshot.playerId, snapshot);
@@ -89,9 +97,7 @@ export async function listRecruitmentTargets(careerId: string) {
 
   return rows.map((row) => ({
     ...row,
-    positions: positions.filter(
-      (position) => position.playerId === row.player.id,
-    ),
+    positions: positionsByPlayer.get(row.player.id) ?? [],
     latestSnapshot: latestSnapshot.get(row.player.id) ?? null,
   }));
 }

@@ -3,6 +3,7 @@ coverage
 data
 drizzle/meta
 drizzle/*.sql
+next-env.d.ts
 node_modules
 package-lock.json
 playwright-report

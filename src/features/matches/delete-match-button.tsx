@@ -30,10 +30,9 @@ export function DeleteMatchButton({
       danger
       onConfirm={async () => {
         const result = await deleteMatchAction({ careerId, matchId });
-        if (result.ok) {
-          router.push(`/careers/${careerId}/matches?season=${seasonId}`);
-          router.refresh();
-        }
+        if (!result.ok) throw new Error(result.error.message);
+        router.push(`/careers/${careerId}/matches?season=${seasonId}`);
+        router.refresh();
       }}
     />
   );

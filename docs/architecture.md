@@ -73,17 +73,24 @@ the match and appearances.
 
 ## SQLite lifecycle
 
-src/server/db/factory.ts owns connection creation. Every connection enables:
+src/server/db/factory.ts owns connection creation. The application opens its
+singleton lazily on the first query or command, which keeps route-module
+evaluation and production builds free of database side effects. Every
+connection enables:
 
 ```sql
 PRAGMA foreign_keys = ON;
-PRAGMA journal_mode = WAL;
 PRAGMA busy_timeout = 5000;
+PRAGMA journal_mode = WAL;
 ```
 
-The application singleton lives in src/server/db/client.ts. CLI scripts use the
+The busy timeout is active before the journal-mode transition so concurrent
+local workers wait instead of failing immediately with SQLITE_BUSY. The
+application singleton lives in src/server/db/client.ts. CLI scripts use the
 factory and always close their connection. Migrations are explicit and
-committed. Tests create isolated temporary files.
+committed. Tests create isolated temporary files. Read-heavy foreign-key and
+history paths have explicit indexes because SQLite does not add child-key
+indexes automatically.
 
 ## UI system
 

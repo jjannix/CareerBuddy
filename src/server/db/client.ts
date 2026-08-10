@@ -6,10 +6,19 @@ const globalDatabase = globalThis as typeof globalThis & {
   careerBuddyDatabase?: ReturnType<typeof createDatabase>;
 };
 
-export const database = globalDatabase.careerBuddyDatabase ?? createDatabase();
+let localDatabase: ReturnType<typeof createDatabase> | undefined;
 
-if (process.env.NODE_ENV !== 'production') {
-  globalDatabase.careerBuddyDatabase = database;
+export function getDatabase() {
+  if (localDatabase) return localDatabase;
+
+  localDatabase = globalDatabase.careerBuddyDatabase ?? createDatabase();
+  if (process.env.NODE_ENV !== 'production') {
+    globalDatabase.careerBuddyDatabase = localDatabase;
+  }
+
+  return localDatabase;
 }
 
-export const db = database.db;
+export function getDb() {
+  return getDatabase().db;
+}

@@ -6,7 +6,7 @@ import type {
   DeleteMatchInput,
   UpdateMatchInput,
 } from '@/lib/validation';
-import { db } from '@/server/db/client';
+import { getDb } from '@/server/db/client';
 import {
   createMatch,
   deleteMatch,
@@ -21,19 +21,19 @@ function revalidateMatchViews(careerId: string) {
 }
 
 export async function createMatchAction(input: CreateMatchInput) {
-  const result = await toActionResult(() => createMatch(db, input));
+  const result = await toActionResult(() => createMatch(getDb(), input));
   if (result.ok) revalidateMatchViews(input.careerId);
   return result;
 }
 
 export async function updateMatchAction(input: UpdateMatchInput) {
-  const result = await toActionResult(() => updateMatch(db, input));
+  const result = await toActionResult(() => updateMatch(getDb(), input));
   if (result.ok) revalidateMatchViews(input.careerId);
   return result;
 }
 
 export async function deleteMatchAction(input: DeleteMatchInput) {
-  const result = await toActionResult(() => deleteMatch(db, input));
+  const result = await toActionResult(() => deleteMatch(getDb(), input));
   if (result.ok) revalidateMatchViews(input.careerId);
   return result;
 }

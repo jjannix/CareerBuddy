@@ -1,8 +1,8 @@
 'use client';
 
 import { Dialog } from '@base-ui/react/dialog';
-import { X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { LoaderCircle, X } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { Button, buttonClasses } from './button';
 
 export function ConfirmDialog({
@@ -20,8 +20,36 @@ export function ConfirmDialog({
   onConfirm: () => void | Promise<void>;
   danger?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function confirm() {
+    setPending(true);
+    setError(null);
+    try {
+      await onConfirm();
+      setOpen(false);
+    } catch (reason) {
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : 'The change could not be completed. Try again.',
+      );
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
-    <Dialog.Root>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (pending) return;
+        setOpen(nextOpen);
+        if (nextOpen) setError(null);
+      }}
+    >
       <Dialog.Trigger render={trigger as React.ReactElement} />
       <Dialog.Portal>
         <Dialog.Backdrop className="dialog-backdrop" />
@@ -38,6 +66,7 @@ export function ConfirmDialog({
               </div>
               <Dialog.Close
                 aria-label="Close"
+                disabled={pending}
                 className={buttonClasses({
                   variant: 'ghost',
                   size: 'icon',
@@ -47,20 +76,31 @@ export function ConfirmDialog({
                 <X className="size-4" />
               </Dialog.Close>
             </div>
+            {error ? (
+              <p
+                role="alert"
+                className="border-danger/60 bg-danger-soft text-danger mt-4 rounded-md border px-3 py-2 text-sm"
+              >
+                {error}
+              </p>
+            ) : null}
             <div className="mt-6 flex justify-end gap-2">
-              <Dialog.Close className={buttonClasses({ variant: 'secondary' })}>
+              <Dialog.Close
+                disabled={pending}
+                className={buttonClasses({ variant: 'secondary' })}
+              >
                 Cancel
               </Dialog.Close>
-              <Dialog.Close
-                render={
-                  <Button
-                    variant={danger ? 'danger' : 'primary'}
-                    onClick={() => void onConfirm()}
-                  />
-                }
+              <Button
+                variant={danger ? 'danger' : 'primary'}
+                disabled={pending}
+                onClick={() => void confirm()}
               >
+                {pending ? (
+                  <LoaderCircle className="size-4 animate-spin" aria-hidden />
+                ) : null}
                 {confirmLabel}
-              </Dialog.Close>
+              </Button>
             </div>
           </Dialog.Popup>
         </Dialog.Viewport>

@@ -35,7 +35,8 @@ export const optionalDateOnlySchema = z
 export const nonNegativeMoneySchema = z
   .number()
   .int()
-  .min(0, 'Money cannot be negative.');
+  .min(0, 'Money cannot be negative.')
+  .max(Number.MAX_SAFE_INTEGER, 'Money value is too large.');
 export const optionalTextSchema = z
   .string()
   .trim()
@@ -44,6 +45,63 @@ export const optionalTextSchema = z
   .nullable()
   .transform((value) => value || null);
 const attributeSchema = z.number().int().min(1).max(99).nullable().optional();
+
+function validateDateRange(
+  value: { startsOn?: string | null; endsOn?: string | null },
+  context: z.RefinementCtx,
+) {
+  if (value.startsOn && value.endsOn && value.endsOn < value.startsOn) {
+    context.addIssue({
+      code: 'custom',
+      path: ['endsOn'],
+      message: 'End date must be on or after the start date.',
+    });
+  }
+}
+
+function validateSecondaryPositions(
+  value: { primaryPosition: string; secondaryPositions: string[] },
+  context: z.RefinementCtx,
+) {
+  if (value.secondaryPositions.includes(value.primaryPosition)) {
+    context.addIssue({
+      code: 'custom',
+      path: ['secondaryPositions'],
+      message: 'The primary position cannot also be secondary.',
+    });
+  }
+  if (
+    new Set(value.secondaryPositions).size !== value.secondaryPositions.length
+  ) {
+    context.addIssue({
+      code: 'custom',
+      path: ['secondaryPositions'],
+      message: 'Secondary positions must be unique.',
+    });
+  }
+}
+
+function validateFeeEstimateRange(
+  value: {
+    estimatedFeeLow?: number | null;
+    estimatedFeeHigh?: number | null;
+  },
+  context: z.RefinementCtx,
+) {
+  if (
+    value.estimatedFeeLow !== null &&
+    value.estimatedFeeLow !== undefined &&
+    value.estimatedFeeHigh !== null &&
+    value.estimatedFeeHigh !== undefined &&
+    value.estimatedFeeHigh < value.estimatedFeeLow
+  ) {
+    context.addIssue({
+      code: 'custom',
+      path: ['estimatedFeeHigh'],
+      message: 'High estimate must be at least the low estimate.',
+    });
+  }
+}
 
 export const attributeSetSchema = z.object({
   overall: z.number().int().min(1).max(99),
@@ -63,7 +121,7 @@ export const attributeSetSchema = z.object({
 
 export const createCareerSchema = z
   .object({
-    clubName: z.string().trim().min(1).max(120),
+    clubName: z.string().trim().min(1, 'Club name is required.').max(120),
     name: z.string().trim().max(120).optional().nullable(),
     managerName: z.string().trim().max(120).optional().nullable(),
     currencyCode: z
@@ -72,7 +130,11 @@ export const createCareerSchema = z
       .length(3)
       .transform((value) => value.toUpperCase()),
     notes: optionalTextSchema,
-    seasonLabel: z.string().trim().min(1).max(32),
+    seasonLabel: z
+      .string()
+      .trim()
+      .min(1, 'Season label is required.')
+      .max(32),
     startYear: z.number().int().min(1900).max(2200),
     endYear: z.number().int().min(1900).max(2201),
     startsOn: optionalDateOnlySchema,
@@ -82,11 +144,12 @@ export const createCareerSchema = z
   .refine((value) => value.endYear >= value.startYear, {
     path: ['endYear'],
     message: 'End year must be the same as or after the start year.',
-  });
+  })
+  .superRefine(validateDateRange);
 
 export const updateCareerSchema = z.object({
   careerId: idSchema,
-  name: z.string().trim().min(1).max(120),
+  name: z.string().trim().min(1, 'Career name is required.').max(120),
   managerName: z.string().trim().max(120).optional().nullable(),
   currencyCode: z
     .string()
@@ -100,7 +163,11 @@ export const startNextSeasonSchema = z
   .object({
     careerId: idSchema,
     previousSeasonId: idSchema,
-    label: z.string().trim().min(1).max(32),
+    label: z
+      .string()
+      .trim()
+      .min(1, 'Season label is required.')
+      .max(32),
     startYear: z.number().int().min(1900).max(2200),
     endYear: z.number().int().min(1900).max(2201),
     startsOn: optionalDateOnlySchema,
@@ -110,7 +177,8 @@ export const startNextSeasonSchema = z
   .refine((value) => value.endYear >= value.startYear, {
     path: ['endYear'],
     message: 'End year must be the same as or after the start year.',
-  });
+  })
+  .superRefine(validateDateRange);
 
 export const setCurrentSeasonSchema = z.object({
   careerId: idSchema,
@@ -121,7 +189,7 @@ export const createSquadPlayerSchema = z
   .object({
     careerId: idSchema,
     seasonId: idSchema,
-    name: z.string().trim().min(1).max(120),
+    name: z.string().trim().min(1, 'Player name is required.').max(120),
     nationality: z.string().trim().max(80).optional().nullable(),
     preferredFoot: z.enum(PREFERRED_FEET).optional().nullable(),
     notes: optionalTextSchema,
@@ -146,38 +214,24 @@ export const createSquadPlayerSchema = z
         expiryPrecision: z.enum(EXPIRY_PRECISIONS).default('UNKNOWN'),
         weeklyWage: nonNegativeMoneySchema.optional().nullable(),
       })
+      .superRefine(validateDateRange)
       .optional()
       .nullable(),
   })
-  .superRefine((value, context) => {
-    if (value.secondaryPositions.includes(value.primaryPosition)) {
-      context.addIssue({
-        code: 'custom',
-        path: ['secondaryPositions'],
-        message: 'The primary position cannot also be secondary.',
-      });
-    }
-    if (
-      new Set(value.secondaryPositions).size !== value.secondaryPositions.length
-    ) {
-      context.addIssue({
-        code: 'custom',
-        path: ['secondaryPositions'],
-        message: 'Secondary positions must be unique.',
-      });
-    }
-  });
+  .superRefine(validateSecondaryPositions);
 
-export const updatePlayerIdentitySchema = z.object({
-  careerId: idSchema,
-  playerId: idSchema,
-  name: z.string().trim().min(1).max(120),
-  nationality: z.string().trim().max(80).optional().nullable(),
-  preferredFoot: z.enum(PREFERRED_FEET).optional().nullable(),
-  notes: optionalTextSchema,
-  primaryPosition: z.enum(POSITION_CODES),
-  secondaryPositions: z.array(z.enum(POSITION_CODES)).default([]),
-});
+export const updatePlayerIdentitySchema = z
+  .object({
+    careerId: idSchema,
+    playerId: idSchema,
+    name: z.string().trim().min(1, 'Player name is required.').max(120),
+    nationality: z.string().trim().max(80).optional().nullable(),
+    preferredFoot: z.enum(PREFERRED_FEET).optional().nullable(),
+    notes: optionalTextSchema,
+    primaryPosition: z.enum(POSITION_CODES),
+    secondaryPositions: z.array(z.enum(POSITION_CODES)).default([]),
+  })
+  .superRefine(validateSecondaryPositions);
 
 export const updatePlayerTenureSchema = z.object({
   careerId: idSchema,
@@ -232,13 +286,25 @@ export const createMatchSchema = z
     careerId: idSchema,
     seasonId: idSchema,
     playedOn: dateOnlySchema,
-    opponentName: z.string().trim().min(1).max(120),
-    competitionName: z.string().trim().min(1).max(120),
+    opponentName: z
+      .string()
+      .trim()
+      .min(1, 'Opponent is required.')
+      .max(120),
+    competitionName: z
+      .string()
+      .trim()
+      .min(1, 'Competition is required.')
+      .max(120),
     competitionType: z.enum(COMPETITION_TYPES).default('LEAGUE'),
     venue: z.enum(VENUES),
     goalsFor: z.number().int().min(0),
     goalsAgainst: z.number().int().min(0),
-    formationLabel: z.string().trim().min(1).max(32),
+    formationLabel: z
+      .string()
+      .trim()
+      .min(1, 'Formation is required.')
+      .max(32),
     possession: z.number().min(0).max(100).optional().nullable(),
     shots: z.number().int().min(0).optional().nullable(),
     chances: z.number().int().min(0).optional().nullable(),
@@ -321,7 +387,7 @@ export const createRecruitmentTargetSchema = z
     careerId: idSchema,
     seasonId: idSchema,
     playerId: idSchema.optional().nullable(),
-    name: z.string().trim().min(1).max(120),
+    name: z.string().trim().min(1, 'Player name is required.').max(120),
     primaryPosition: z.enum(POSITION_CODES),
     secondaryPositions: z.array(z.enum(POSITION_CODES)).default([]),
     currentClubName: z.string().trim().max(120).optional().nullable(),
@@ -340,32 +406,26 @@ export const createRecruitmentTargetSchema = z
       marketValue: nonNegativeMoneySchema.optional().nullable(),
     }),
   })
-  .refine(
-    (value) =>
-      value.estimatedFeeLow === null ||
-      value.estimatedFeeLow === undefined ||
-      value.estimatedFeeHigh === null ||
-      value.estimatedFeeHigh === undefined ||
-      value.estimatedFeeHigh >= value.estimatedFeeLow,
-    {
-      path: ['estimatedFeeHigh'],
-      message: 'High estimate must be at least the low estimate.',
-    },
-  );
+  .superRefine((value, context) => {
+    validateSecondaryPositions(value, context);
+    validateFeeEstimateRange(value, context);
+  });
 
-export const updateRecruitmentTargetSchema = z.object({
-  careerId: idSchema,
-  targetId: idSchema,
-  priority: z.enum(PRIORITIES),
-  scoutingStatus: z.enum(SCOUTING_STATUSES),
-  targetSeasonId: idSchema.optional().nullable(),
-  estimatedFeeLow: nonNegativeMoneySchema.optional().nullable(),
-  estimatedFeeHigh: nonNegativeMoneySchema.optional().nullable(),
-  estimatedWeeklyWage: nonNegativeMoneySchema.optional().nullable(),
-  contractExpiresOn: optionalDateOnlySchema,
-  contractExpiryPrecision: z.enum(EXPIRY_PRECISIONS),
-  notes: optionalTextSchema,
-});
+export const updateRecruitmentTargetSchema = z
+  .object({
+    careerId: idSchema,
+    targetId: idSchema,
+    priority: z.enum(PRIORITIES),
+    scoutingStatus: z.enum(SCOUTING_STATUSES),
+    targetSeasonId: idSchema.optional().nullable(),
+    estimatedFeeLow: nonNegativeMoneySchema.optional().nullable(),
+    estimatedFeeHigh: nonNegativeMoneySchema.optional().nullable(),
+    estimatedWeeklyWage: nonNegativeMoneySchema.optional().nullable(),
+    contractExpiresOn: optionalDateOnlySchema,
+    contractExpiryPrecision: z.enum(EXPIRY_PRECISIONS),
+    notes: optionalTextSchema,
+  })
+  .superRefine(validateFeeEstimateRange);
 
 export const markTargetSignedSchema = z.object({
   careerId: idSchema,

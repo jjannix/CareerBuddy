@@ -6,7 +6,7 @@ import type {
   MarkTargetSignedInput,
   UpdateRecruitmentTargetInput,
 } from '@/lib/validation';
-import { db } from '@/server/db/client';
+import { getDb } from '@/server/db/client';
 import {
   createRecruitmentTarget,
   markTargetSigned,
@@ -17,7 +17,9 @@ import { toActionResult } from '@/server/services/result';
 export async function createRecruitmentTargetAction(
   input: CreateRecruitmentTargetInput,
 ) {
-  const result = await toActionResult(() => createRecruitmentTarget(db, input));
+  const result = await toActionResult(() =>
+    createRecruitmentTarget(getDb(), input),
+  );
   if (result.ok) revalidatePath(`/careers/${input.careerId}/recruitment`);
   return result;
 }
@@ -25,13 +27,15 @@ export async function createRecruitmentTargetAction(
 export async function updateRecruitmentTargetAction(
   input: UpdateRecruitmentTargetInput,
 ) {
-  const result = await toActionResult(() => updateRecruitmentTarget(db, input));
+  const result = await toActionResult(() =>
+    updateRecruitmentTarget(getDb(), input),
+  );
   if (result.ok) revalidatePath(`/careers/${input.careerId}/recruitment`);
   return result;
 }
 
 export async function markTargetSignedAction(input: MarkTargetSignedInput) {
-  const result = await toActionResult(() => markTargetSigned(db, input));
+  const result = await toActionResult(() => markTargetSigned(getDb(), input));
   if (result.ok) {
     revalidatePath(`/careers/${input.careerId}/recruitment`);
     revalidatePath(`/careers/${input.careerId}/transfers`);

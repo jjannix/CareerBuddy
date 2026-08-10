@@ -3,9 +3,9 @@ const MONEY_PATTERN = /^([0-9]+(?:[.,][0-9]+)?)\s*([km])?$/i;
 export function parseMoneyInput(input: string | number | null | undefined) {
   if (input === null || input === undefined || input === '') return null;
   if (typeof input === 'number') {
-    if (!Number.isFinite(input) || input < 0)
+    if (!Number.isSafeInteger(input) || input < 0)
       throw new Error('Invalid money value.');
-    return Math.round(input);
+    return input;
   }
   const normalized = input.trim().replace(/[$£€\s]/g, '');
   const match = MONEY_PATTERN.exec(normalized);
@@ -14,7 +14,11 @@ export function parseMoneyInput(input: string | number | null | undefined) {
   const major = Number(match[1].replace(',', '.'));
   const multiplier =
     match[2]?.toLowerCase() === 'm' ? 1_000_000 : match[2] ? 1_000 : 1;
-  return Math.round(major * multiplier * 100);
+  const amountMinor = Math.round(major * multiplier * 100);
+  if (!Number.isSafeInteger(amountMinor)) {
+    throw new Error('Money value is too large.');
+  }
+  return amountMinor;
 }
 
 export function formatMoney(

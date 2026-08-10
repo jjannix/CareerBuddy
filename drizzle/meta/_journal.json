@@ -15,6 +15,13 @@
       "when": 1786318070827,
       "tag": "0001_massive_black_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1786374773490,
+      "tag": "0002_special_gravity",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { NotFoundError } from '@/domain/errors/domain-error';
-import { db } from '@/server/db/client';
+import { getDb } from '@/server/db/client';
 import {
   clubs,
   clubTenures,
@@ -14,6 +14,7 @@ import {
 } from '@/server/db/schema';
 
 export async function listSquadPlayers(careerId: string) {
+  const db = getDb();
   const rows = await db
     .select({
       player: players,
@@ -86,6 +87,7 @@ export async function listSquadPlayers(careerId: string) {
 }
 
 export async function listFormerPlayers(careerId: string) {
+  const db = getDb();
   return db
     .select({
       player: players,
@@ -113,6 +115,7 @@ export async function listFormerPlayers(careerId: string) {
 }
 
 export async function getPlayerDetail(careerId: string, playerId: string) {
+  const db = getDb();
   const [player] = await db
     .select()
     .from(players)
@@ -212,6 +215,7 @@ export async function listLineupOptions(careerId: string) {
 }
 
 export async function playerHasAppearances(playerId: string) {
+  const db = getDb();
   const result = await db
     .select({ id: matchAppearances.id })
     .from(matchAppearances)
@@ -221,6 +225,7 @@ export async function playerHasAppearances(playerId: string) {
 }
 
 export async function listAllCareerPlayers(careerId: string) {
+  const db = getDb();
   return db
     .select({ id: players.id, name: players.name })
     .from(players)

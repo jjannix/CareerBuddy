@@ -14,7 +14,7 @@ import {
   type RecordedMatch,
 } from '@/domain/analytics';
 import { NotFoundError } from '@/domain/errors/domain-error';
-import { db } from '@/server/db/client';
+import { getDb } from '@/server/db/client';
 import {
   formations,
   matchAppearances,
@@ -28,6 +28,7 @@ import {
 import { listMatches } from './match-queries';
 
 async function loadAnalyticsBase(careerId: string, seasonId: string) {
+  const db = getDb();
   const [season] = await db
     .select()
     .from(seasons)
@@ -70,6 +71,12 @@ async function loadAnalyticsBase(careerId: string, seasonId: string) {
           .from(matchAppearances)
           .where(inArray(matchAppearances.matchId, matchIds));
   const appearances: RecordedAppearance[] = appearanceRows;
+  const appearancesByPlayer = new Map<string, RecordedAppearance[]>();
+  for (const appearance of appearances) {
+    const group = appearancesByPlayer.get(appearance.playerId) ?? [];
+    group.push(appearance);
+    appearancesByPlayer.set(appearance.playerId, group);
+  }
 
   const playerIds = [
     ...new Set(appearances.map((appearance) => appearance.playerId)),
@@ -87,7 +94,7 @@ async function loadAnalyticsBase(careerId: string, seasonId: string) {
     player,
     ...calculatePlayerSeasonStats(
       recordedMatches,
-      appearances.filter((appearance) => appearance.playerId === player.id),
+      appearancesByPlayer.get(player.id) ?? [],
     ),
   }));
 
@@ -96,12 +103,14 @@ async function loadAnalyticsBase(careerId: string, seasonId: string) {
     matchRows,
     recordedMatches,
     appearances,
+    appearancesByPlayer,
     playerRows,
     playerStats,
   };
 }
 
 async function loadTransferSummary(careerId: string, seasonId: string) {
+  const db = getDb();
   const transferRows = await db
     .select()
     .from(transfers)
@@ -122,6 +131,7 @@ async function loadTransferSummary(careerId: string, seasonId: string) {
 }
 
 async function loadDevelopment(careerId: string, seasonId: string) {
+  const db = getDb();
   const [playerRows, snapshotRows] = await Promise.all([
     db
       .select({
@@ -232,6 +242,7 @@ export async function getDevelopmentOverview(
 }
 
 export async function getAnalyticsData(careerId: string, seasonId: string) {
+  const db = getDb();
   const [base, formationRows] = await Promise.all([
     loadAnalyticsBase(careerId, seasonId),
     db
@@ -263,7 +274,7 @@ export async function getAnalyticsData(careerId: string, seasonId: string) {
       ...calculatePlayerStartingImpact(
         player.id,
         base.recordedMatches,
-        base.appearances,
+        base.appearancesByPlayer.get(player.id) ?? [],
       ),
     })),
   };
